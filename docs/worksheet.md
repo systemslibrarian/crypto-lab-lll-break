@@ -2,7 +2,7 @@
 
 Name: ______________________________   Date: ______________
 
-Work through the five exhibits in the live demo
+Work through Exhibits 1–5 in the live demo
 (`https://systemslibrarian.github.io/crypto-lab-lll-break/` or `npm run dev`).
 Every question requires using the app. Write your answers in the space provided.
 Questions get harder as you go.

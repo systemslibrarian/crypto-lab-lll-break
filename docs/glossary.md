@@ -2,7 +2,7 @@
 
 Concise reference for the terms used in **crypto-lab-lll-break**. Definitions are
 kept to one or two sentences and matched to how each term is actually used in the
-demo's five exhibits.
+first five exhibits. For Exhibit 6 terminology, see the [knapsack exhibit notes](../README.md#exhibit-6-in-detail-knapsack-trapdoors-and-what-np-completeness-never-bought).
 
 - **Lattice** — The set of all integer linear combinations of a set of basis
   vectors; in Exhibit 1 it is the grid of dots you see, and it does not change

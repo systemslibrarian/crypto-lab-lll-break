@@ -1,7 +1,7 @@
 # Lab: 30-Minute Guided Walkthrough
 
 **Audience:** students or engineers meeting LLL/BKZ/LWE for the first time.
-**Goal:** a quick, correct tour of all five exhibits and the key takeaways.
+**Goal:** a 30-minute tour of Exhibits 1–5. Exhibit 6 is a separate activity.
 **Setup:** open `https://systemslibrarian.github.io/crypto-lab-lll-break/` (or run
 `npm install && npm run dev`). No accounts or keys needed.
 
