@@ -37,7 +37,7 @@ app.innerHTML = `
   </div>
   <aside class="cl-hero-why" aria-label="Why it matters">
     <span class="cl-hero-why-label">WHY IT MATTERS</span>
-    <p class="cl-hero-why-text">LWE is the hardness assumption under post-quantum schemes like Kyber and Dilithium. Reduction breaks tiny parameters but not real ones, so lattice security is a function of parameter choice, not an absolute.</p>
+    <p class="cl-hero-why-text">ML-KEM (derived from Kyber) and ML-DSA (derived from Dilithium) use module-lattice problems. The small ordinary lattices here illustrate the geometry. Their results do not measure the security of either standard.</p>
   </aside>
 </header>
 <section class="exhibit" id="lab-controls" aria-labelledby="lab-controls-title">
@@ -864,7 +864,7 @@ function renderLLLState(animate = false): void {
     `Swap count: ${lllSteps.filter((s) => s.type === 'swap').length}`,
     `Step count: ${lllCursor + 1} / ${lllSteps.length}`,
     `Shortest basis vector: [${shortest.join(', ')}], norm=${norm(shortest).toFixed(4)}`,
-    `Lattice det |det B|: ${detOriginal.toFixed(3)} -> ${detNow.toFixed(3)} (unchanged: same lattice)`,
+    `Lattice det |det B|: ${detOriginal.toFixed(3)} -> ${detNow.toFixed(3)} (floating-point display rounded to three decimals)`,
     `Transform U (reduced = U x original), det(U)=${detU} ${Math.abs(detU) === 1 ? '(unimodular)' : ''}`,
     `U = ${uRows}`,
   ].join('\n');

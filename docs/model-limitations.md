@@ -24,7 +24,7 @@ distinction is impossible to miss.
   before/after basis, GSO, and `mu` at every step.
 - A running **unimodular transform `U`** with `reducedBasis = U * original` and
   `det(U) = +-1`, plus live determinant before/after, making the "same lattice"
-  invariant auditable rather than asserted.
+  invariant visible on the teaching examples. A unimodular basis change preserves the absolute determinant exactly in the mathematics. The displayed determinant uses floating-point elimination and rounding, which can lose precision for large coefficients or dimensions.
 - Orthogonality-defect tracking so basis-quality improvement is visible.
 
 **What it omits or simplifies:**
@@ -85,8 +85,7 @@ reinsert, repeat, converge), not how to mount a real attack.
   (`recoverFromShortVector`: last coordinate `+-1`, secret is the first `n`
   coordinates negated by the embedding sign).
 - Honest instance generation (`generateLWE`): secret entries drawn uniformly from
-  `{0..4}`, `m = n + 4` samples, discrete Gaussian errors with standard deviation
-  `sigma`.
+  `{0..4}`, `m = n + 4` samples, errors obtained by rounding a normal draw with scale `sigma` to an integer. The scale belongs to the continuous draw. ML-KEM uses centered-binomial sampling. [FIPS 203, Algorithm 8](https://doi.org/10.6028/NIST.FIPS.203)
 - A norm-gap meter comparing the shortest vector found against the estimated
   target norm `sqrt(6n + m*sigma^2 + 1)` (the `6n` reflects `E[s_i^2] = 6` for a
   uniform `{0..4}` secret).
@@ -104,10 +103,7 @@ reinsert, repeat, converge), not how to mount a real attack.
   force are gated at block/secret size 8. Real LWE lives far beyond this.
 - **No real cost or success-probability modeling**, no parameter-driven failure
   analysis beyond the visible norm gap.
-- **The Kyber-512 button is illustrative, not computational.** It does not run a
-  reduction; it prints the *regime* (`n=256`, `q=3329`, embedding dim ~513,
-  required `beta ~ 400`, cost `~2^117`) to show the attack is out of reach. It is
-  hard-wired never to report recovery.
+- **The Kyber-512 button shows a historical illustration.** Each of the two ring elements in a vector has 256 coefficients, for 512 coordinates in total. The ring dimension and the flattened vector dimension are different quantities. The button displays preset figures. It does not run a reduction or estimate the security of standardized ML-KEM.
 
 **Do not claim:** that LLL or this toy BKZ breaks real Kyber/ML-KEM, or any
 real-world parameter set. The demo's own README and guardrails say the same.

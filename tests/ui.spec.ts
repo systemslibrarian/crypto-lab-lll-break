@@ -38,10 +38,12 @@ test('exactly one banner landmark and a working skip link', async ({ page }) => 
 });
 
 test('LLL step shows the unimodular-transform invariant', async ({ page }) => {
+  await page.locator('#lll-matrix').fill('2 1\n1 2');
+  await page.locator('#lll-reset').click();
   await page.getByRole('button', { name: 'Step', exact: true }).click();
   const metrics = page.locator('#lll-metrics');
-  await expect(metrics).toContainText(/det\(U\)=/);
-  await expect(metrics).toContainText(/unchanged: same lattice/);
+  await expect(metrics).toContainText(/det\(U\)=-?1 \(unimodular\)/);
+  await expect(metrics).toContainText('Lattice det |det B|: 3.000 -> 3.000 (floating-point display rounded to three decimals)');
 });
 
 test('toy LWE attack recovers by genuine reduction, not the baseline', async ({ page }) => {
