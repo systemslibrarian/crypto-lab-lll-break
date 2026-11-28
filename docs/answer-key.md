@@ -8,13 +8,10 @@ demo uses real browser randomness for the LWE instance (Exhibit 4) and the
 
 ## Part A — What Is a Lattice?
 
-**A1.** The determinant **does** change when the b2 angle changes:
-`det = |b1| * |b2| * sin(theta)`, so rotating b2 changes the angle `theta` between
-the vectors, which changes the parallelogram's area and therefore the determinant.
-The determinant equals the **area of the fundamental parallelogram**. *(Teaching
-point: the sliders change the actual geometry, so the determinant should change.
-The determinant is invariant only under unimodular basis changes — which is exactly
-what Q2 isolates with the "Same lattice, different basis" button.)*
+**A1.** Rotating b2 can change the cell area. For basis vectors of lengths
+`|b1|` and `|b2|` meeting at angle θ, the cell area is
+`|det| = |b1| × |b2| × |sin(θ)|`. The sliders allow changes to
+the lattice itself. Q2 uses an integer basis change that preserves the lattice.
 
 **A2.** Clicking the button multiplies the basis by an integer matrix with
 determinant `+-1` (a unimodular matrix). That relabels exactly the same set of
@@ -35,22 +32,21 @@ the whole demo.)*
 Left `7.5 <= 5`? **No** — the condition fails for this basis. *(Note: the demo's
 Step-3 right-hand side reconstructs `||b2* + mu21*b1*||^2 = ||b2||^2`.)*
 
-**A5.** Entering `1 9 / 10 0` is a deliberately skewed basis; the Lovasz condition
-fails. A failed condition tells LLL to **swap** `b_{k-1}` and `b_k` (then continue
-reducing), because the later Gram-Schmidt vector is shorter than `delta` times the
-earlier one and the order should be improved.
+**A5.** For `1 9 / 10 0`, the left side is `0.75 × (1² + 9²) = 61.5`.
+The right side is `10² + 0² = 100`. The condition holds. If it fails, as it
+does in A4, LLL swaps the two adjacent basis vectors and continues reducing.
 
 ## Part C — LLL Step-by-Step
 
-**A6.** For `19 2 / 7 1`, LLL reduces to a much shorter basis (e.g. vectors like
-`[-2, 1]` / `[5, -1]` up to sign/order; `det = |19*1 - 2*7| = 5` is preserved).
-The swap count is small (typically 1-2). Accept any correct short reduced basis
-with `|det| = 5`.
+**A6.** At the default `delta = 0.75`, the “Classic example” preset
+`[19, 2] / [7, 1]` gives `[-2, -1] / [1, -2]` after two swaps. The first
+new row is the first original row minus three times the second. The other
+is three times the first original row minus eight times the second.
 
-**A7.** `|det B|` is identical before the first step and after the last step (e.g.
-`5.000 -> 5.000`). This proves LLL **changes the basis but not the lattice** — it
-improves basis quality (shorter, more orthogonal vectors) while the lattice, and
-hence its determinant, is unchanged.
+**A7.** The absolute determinant stays at `5.000`, so the cell area stays 5.
+Equal areas can belong to different lattices. For example, `[2, 0] / [0, 1]`
+and `[1, 0] / [0, 2]` both have area 2. Only the second contains `[1, 0]`.
+To check the actual reduction, use the integer transform in A8.
 
 **A8.** `U` is the accumulated integer transform with `reducedBasis = U * original`.
 `det(U) = +-1` (unimodular) because every LLL step is a unimodular row operation

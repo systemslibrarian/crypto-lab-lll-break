@@ -64,10 +64,10 @@ app.innerHTML = `
 </section>
 <section class="exhibit" id="exhibit-1" aria-labelledby="exhibit-1-title">
   <h2 id="exhibit-1-title">Exhibit 1 - What Is a Lattice?</h2>
-  <p class="objective"><strong>Goal:</strong> see that many different bases generate the same lattice, and that the determinant (fundamental-cell area) is invariant under unimodular basis changes.</p>
+  <p class="objective"><strong>Goal:</strong> see that many different bases generate the same lattice, and that the absolute determinant (fundamental-cell area) is invariant under unimodular basis changes.</p>
   <div class="primer">
     <p class="primer-lead"><strong>New here? Start with this.</strong> A <em>lattice</em> is an evenly spaced grid of points that stretches out forever in every direction - think of every corner where the lines cross on a sheet of graph paper, but the grid can be tilted and stretched. Two arrows, the <em>basis</em>, describe the whole grid: stand at the origin, take any whole number of steps along the first arrow and any whole number along the second, and wherever you land is a lattice point.</p>
-    <p class="primer-lead">Here is the key idea the rest of this tour is built on: <strong>the same grid of points can be described by many different pairs of arrows</strong>. A short, tidy, near-perpendicular pair and a long, skewed, awkward pair can trace out the exact same dots. Reduction (Exhibits 3-4) is the art of trading an ugly basis for a tidy one <em>without moving a single point</em>. One quantity proves you never moved the grid: the <strong>determinant</strong> - the area of one grid cell. Try the sliders and the button below and watch that number refuse to change.</p>
+    <p class="primer-lead">Here is the key idea the rest of this tour is built on: <strong>the same grid of points can be described by many different pairs of arrows</strong>. A short, tidy, near-perpendicular pair and a long, skewed, awkward pair can trace out the exact same dots. Reduction (Exhibits 3-4) is the art of trading an ugly basis for a tidy one <em>without moving a single point</em>. The <strong>absolute determinant</strong> gives the area of one grid cell. Drag a slider to change the basis freely. Then click “Same lattice, different basis” to apply a reversible integer basis change. That operation preserves every lattice point and the cell area.</p>
   </div>
   <div class="grid two">
     <div>
@@ -79,9 +79,9 @@ app.innerHTML = `
       </p>
       <p class="mono det-line">
         <span id="det-label"></span>
-        <button type="button" id="det-help" class="info-dot" aria-label="What does the determinant mean?" title="Area of one grid cell - it never changes no matter which basis you pick."></button>
+        <button type="button" id="det-help" class="info-dot" aria-label="What does the determinant mean?" title="Absolute determinant gives the area of one grid cell."></button>
       </p>
-      <p class="det-tip" id="det-tip" hidden>Determinant = area of one grid cell (the fundamental parallelogram). It never changes no matter which basis you pick for the same lattice - that is what makes it the invariant the whole tour relies on.</p>
+      <p class="det-tip" id="det-tip" hidden>A row swap can change the sign of the determinant. Its magnitude gives the cell area. Different lattices can have the same cell area.</p>
       <p class="mono" id="same-lattice-label"></p>
     </div>
     <div>
@@ -91,7 +91,7 @@ app.innerHTML = `
       <label>b2 length <input id="b2-len" type="range" min="1" max="10" value="4" /></label>
       <button id="same-lattice-btn" type="button" class="btn">Same lattice, different basis</button>
       <p>
-        A lattice is all integer combinations of two basis vectors. Determinant equals area of the
+        A lattice is all integer combinations of two basis vectors. The absolute determinant equals the area of the
         fundamental parallelogram, an invariant under unimodular basis changes.
       </p>
     </div>
@@ -182,7 +182,7 @@ app.innerHTML = `
   </div>
   <details class="selfcheck">
     <summary>Can you answer this now?</summary>
-    <p>Q: After many size-reductions and swaps the basis vectors are completely different numbers, yet "Lattice det |det B|" never changes. What does that prove? A: Every LLL step is a unimodular row operation, so the whole reduction is reducedBasis = U x original with det(U) = +-1 (shown live as the matrix U). The basis is rewritten but the lattice - the set of points and its determinant - is identical. LLL improves basis quality, it does not change the lattice.</p>
+    <p>Q: After many size-reductions and swaps the basis vectors are completely different numbers, yet "Lattice det |det B|" never changes. What else shows that the points stayed the same? A: The displayed integer matrix U takes the original basis to the reduced basis and has determinant +1 or −1. Its inverse also has integer entries, so each basis generates exactly the same points. Equal cell areas alone leave that question open.</p>
   </details>
 </section>
 

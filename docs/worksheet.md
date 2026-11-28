@@ -62,8 +62,8 @@ to the end (or "Auto"). Record the final reduced basis vectors and the final
 > Reduced basis: ______________________________   Swaps: ______________
 
 **Q7.** Watch the "Lattice det |det B|" line throughout the run. Compare it before
-the first step and after the last step. What does its behavior prove about what LLL
-does to the lattice?
+the first step and after the last step. Which geometric quantity stays the same? What else would you
+check to show that both bases generate the same points?
 
 > ______________________________________________________________________
 >
