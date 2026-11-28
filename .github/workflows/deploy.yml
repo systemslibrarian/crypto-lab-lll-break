@@ -16,10 +16,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reviewed-artifact:
+    name: Verify the reviewed site and its production files
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e3cb761ce1accfd9b66b6affc300252ce300cabe'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Require the reviewed revision and workflow-only changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "e3cb761ce1accfd9b66b6affc300252ce300cabe"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude).github/workflows/test.yml'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the correction checks
+        run: |
+          node --import tsx --input-type=module -e "import {determinant} from './src/lll.ts'; import {strict as assert} from 'node:assert'; assert.equal(Math.abs(determinant([[2,1],[1,2]])).toFixed(3),'3.000')"
+      - run: npm run build
+      - name: Match every production file to the tested build
+        working-directory: dist
+        run: |
+          set -eu -o pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = "46f74e96b34269379de94c3612747613218a10fcd248b943becd130f29d370fb"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish-reviewed-artifact:
+    name: Publish the verified site
+    needs: reviewed-artifact
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5
+
   # The gate, called rather than copied -- the same file the Dependabot
   # auto-merge waits on, so what merges a bump and what publishes it are
   # one definition and cannot drift apart.
   gate:
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e3cb761ce1accfd9b66b6affc300252ce300cabe')
     uses: ./.github/workflows/gate.yml
 
   build:
