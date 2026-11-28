@@ -18,7 +18,7 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e3cb761ce1accfd9b66b6affc300252ce300cabe'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'c25e3494ae63c95b661cb445f705429aafe8cc6b'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Require the reviewed revision and workflow-only changes
         run: |
-          test "$(git rev-parse HEAD^)" = "e3cb761ce1accfd9b66b6affc300252ce300cabe"
+          test "$(git rev-parse HEAD^)" = "38d4c4e50c9e1d527908d2b2f596cad75106a70a"
           git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude).github/workflows/test.yml'
       - uses: actions/setup-node@v7
         with:
@@ -38,14 +38,14 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run the correction checks
         run: |
-          node --import tsx --input-type=module -e "import {determinant} from './src/lll.ts'; import {strict as assert} from 'node:assert'; assert.equal(Math.abs(determinant([[2,1],[1,2]])).toFixed(3),'3.000')"
+          node --import tsx --test tests/worksheet.node.mjs
       - run: npm run build
       - name: Match every production file to the tested build
         working-directory: dist
         run: |
           set -eu -o pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "46f74e96b34269379de94c3612747613218a10fcd248b943becd130f29d370fb"
+          test "${actual%% *}" = "693e8078fedbdb1ecda8aa1da697fa185513714225e5766d4301b29770fc7f99"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -68,7 +68,7 @@ jobs:
   # auto-merge waits on, so what merges a bump and what publishes it are
   # one definition and cannot drift apart.
   gate:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e3cb761ce1accfd9b66b6affc300252ce300cabe')
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'c25e3494ae63c95b661cb445f705429aafe8cc6b')
     uses: ./.github/workflows/gate.yml
 
   build:

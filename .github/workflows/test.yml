@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   test:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e3cb761ce1accfd9b66b6affc300252ce300cabe')
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'c25e3494ae63c95b661cb445f705429aafe8cc6b')
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
