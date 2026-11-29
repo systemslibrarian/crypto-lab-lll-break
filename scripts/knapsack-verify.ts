@@ -461,11 +461,18 @@ check('Algorithm SV refuses weights and targets outside its published domain', (
 check('delta outside the Lenstra-Lenstra-Lovasz range is refused', () => {
   const f = PINNED[0];
   for (const delta of [0.25, 0.1, 1, 1.5, Number.NaN]) {
-    const result = attackPublicOnly({
-      publicWeights: f.publicWeights,
-      target: f.target,
-      delta,
-    });
+    let result;
+    try {
+      result = attackPublicOnly({
+        publicWeights: f.publicWeights,
+        target: f.target,
+        delta,
+      });
+    } catch (error) {
+      assert.fail(
+        `delta ${delta} escaped the public knapsack refusal boundary: ${String(error)}`,
+      );
+    }
     assert.equal(result.outcome, 'refused', `delta ${delta} must be refused`);
     assert.match(String(result.refusal), /1\/4 < delta < 1/);
   }
