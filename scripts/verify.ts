@@ -35,6 +35,26 @@ async function run(): Promise<void> {
   const shortestNormSq = Math.min(...lll.reducedBasis.map((v) => dot(v, v)));
   assertTrue(shortestNormSq <= 5, `Expected short vector norm^2 <= 5, got ${shortestNormSq}`);
 
+  for (const invalidDelta of [0.25, 1, 0, 1.1]) {
+    let refused = false;
+    try {
+      lllReduce([[1]], invalidDelta);
+    } catch (error) {
+      refused = error instanceof Error && error.message.includes('1/4 < delta < 1');
+    }
+    assertTrue(refused, `Expected invalid delta ${invalidDelta} to be refused`);
+  }
+  let dependentRefused = false;
+  try {
+    lllReduce([
+      [1, 2],
+      [2, 4],
+    ]);
+  } catch (error) {
+    dependentRefused = error instanceof Error && error.message.includes('linearly independent');
+  }
+  assertTrue(dependentRefused, 'Expected a rank-deficient public LLL basis to be refused');
+
   // The headline LLL invariant, made provable: the reduction is a UNIMODULAR
   // change of basis, so reducedBasis = U * inputBasis exactly, |det(U)| = 1, and
   // the lattice determinant is unchanged. Check across several bases (including
@@ -122,6 +142,10 @@ async function run(): Promise<void> {
     if (isExact) exact += 1;
     if (atk.recoverMethod === 'short-vector' && isExact) shortVectorWins += 1;
     if (atk.recoverMethod === 'bruteforce' && isExact) bruteWins += 1;
+    assertTrue(
+      atk.latticeSuccess === (atk.recoverMethod === 'short-vector'),
+      'latticeSuccess must identify only short-vector recovery',
+    );
   }
   const successRate = exact / trials;
   const reductionRate = shortVectorWins / trials;

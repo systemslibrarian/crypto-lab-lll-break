@@ -44,8 +44,9 @@ distinction is impossible to miss.
 **What it models faithfully:**
 
 - **LLL preprocessing** before and between tours.
-- **Exact SVP on each block** by full enumeration (`enumerateSVP`), restricted to
-  blocks of size up to 8 (the demo's `beta` slider goes 2-8).
+- **Exact enumeration of each unprojected block span** (`enumerateSVP`), restricted
+  to blocks of size up to 8 (the demo's `beta` slider goes 2-8). This is exact for
+  that standalone span, not the projected local lattice used by textbook BKZ.
 - **Lattice-preserving insert-and-reduce**: the enumerated short vector is added
   as an extra generator and the `(block+1)` set is LLL-reduced, dropping the
   resulting zero vector. This preserves the block lattice exactly (unlike the
@@ -61,6 +62,8 @@ distinction is impossible to miss.
   standalone sublattice. This is the most significant theoretical simplification.
 - **Pruning.** No (extreme) pruning of the enumeration tree; the demo does plain
   exhaustive enumeration, which is why blocks must stay tiny.
+- **BKZ 2.0 machinery.** There is no recursive preprocessing, optimized
+  enumeration radius, or early-abort strategy.
 - **Floating-point / precision engineering** for enumeration radii and GSO.
 - **Progressive BKZ and modern variants** (BKZ 2.0, self-dual BKZ, G6K-style
   sieving, etc.).
@@ -103,7 +106,12 @@ reinsert, repeat, converge), not how to mount a real attack.
   force are gated at block/secret size 8. Real LWE lives far beyond this.
 - **No real cost or success-probability modeling**, no parameter-driven failure
   analysis beyond the visible norm gap.
-- **The Kyber-512 button shows a historical illustration.** Each of the two ring elements in a vector has 256 coefficients, for 512 coordinates in total. The ring dimension and the flattened vector dimension are different quantities. The button displays preset figures. It does not run a reduction or estimate the security of standardized ML-KEM.
+- **One attack family only.** It does not comprehensively model dual, decoding,
+  hybrid, or small-secret attacks. The 2015 Albrecht-Player-Scott paper is kept
+  for historical taxonomy and carries an explicit update warning against using it
+  as a current cost reference; current figures require a pinned maintained-estimator
+  revision.
+- **The Kyber-512 button shows a historical illustration.** Each of the two ring elements in a vector has 256 coefficients, for 512 coordinates in total. The ring dimension and the flattened vector dimension are different quantities. The matching-sample teaching embedding is roughly 1025-dimensional. The button separately labels FIPS 203 ML-KEM parameters and Kyber v3.02 Table 4's historical beta=406 / 118-bit figures. It does not run a reduction or estimate the security of standardized ML-KEM.
 
 **Do not claim:** that LLL or this toy BKZ breaks real Kyber/ML-KEM, or any
 real-world parameter set. The demo's own README and guardrails say the same.
@@ -146,11 +154,13 @@ why it is worth reading.
 **Tier 4 — BKZ, root-Hermite factor, estimators, and libraries**
 
 - Chen & Nguyen, *BKZ 2.0: Better Lattice Security Estimates* — the reference for
-  how real BKZ (pruning, tours, cost) behaves, i.e. exactly what this toy omits.
+  projected blocks, pruning, recursive preprocessing, optimized radii and early
+  abort, i.e. exactly what this toy omits. Its high-dimensional beta>=50 simulations
+  do not calibrate this beta=2-8 browser toy.
 - Albrecht, Player & Scott, *On the concrete hardness of Learning with Errors*
-  (and the maintained `lattice-estimator`) — the standard way to estimate the
-  `beta` and cost to break given LWE parameters; use this, not Exhibit 5, for any
-  security claim.
+  — historical attack taxonomy, with an explicit 2019 warning that it is not a
+  current cost reference. Use a pinned revision of the maintained
+  `lattice-estimator`, not Exhibit 5, for current numeric work.
 - **fplll** — a production floating-point LLL/BKZ library; shows what real
   reduction (with proper FP and pruning) actually requires.
 - **G6K (General Sieve Kernel)** — state-of-the-art lattice sieving used in record

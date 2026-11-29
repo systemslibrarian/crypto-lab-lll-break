@@ -774,6 +774,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#b2-angle').fill('0');
   await page.locator('#b2-len').fill('1');
   await expect(page.locator('#det-label')).toHaveText('det(Lambda) = 0.000');
+  await expect(page.locator('#same-lattice-btn')).toBeDisabled();
+  await expect(page.locator('#same-lattice-label')).toContainText('do not form a rank-2 lattice basis');
   await scanAt('Exhibit 1 sliders at their extremes, determinant collapsed to zero');
 
   await page.locator('#b2-angle').fill('180');
@@ -783,6 +785,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#b1-len').fill('5');
   await page.locator('#b2-len').fill('4');
   await expect(page.locator('#det-label')).toHaveText('det(Lambda) = 18.794');
+  await expect(page.locator('#same-lattice-btn')).toBeEnabled();
   await page.click('#same-lattice-btn');
   await expect(page.locator('#same-lattice-label')).toHaveText(
     'Same lattice. Same det. Uglier basis.'
@@ -921,6 +924,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.click('#kyber-try');
   await expect(page.locator('#lwe-output')).toContainText('ML-KEM-512');
+  await expect(page.locator('#lwe-output')).toContainText(
+    'beta=406, classical core-SVP hardness=118 bits'
+  );
   await expect(page.locator('#lwe-meter-text')).toContainText('Kyber-scale regime');
   await scanAt('Kyber-512 parameters appended to the transcript');
 

@@ -101,10 +101,58 @@ export function determinant(matrix: number[][]): number {
   return det;
 }
 
+function rowRank(matrix: number[][]): number {
+  if (matrix.length === 0) return 0;
+  const m = matrix.map((row) => row.slice());
+  const rows = m.length;
+  const cols = m[0].length;
+  let rank = 0;
+  for (let col = 0; col < cols && rank < rows; col += 1) {
+    let pivot = rank;
+    for (let row = rank + 1; row < rows; row += 1) {
+      if (Math.abs(m[row][col]) > Math.abs(m[pivot][col])) pivot = row;
+    }
+    if (Math.abs(m[pivot][col]) < 1e-12) continue;
+    [m[rank], m[pivot]] = [m[pivot], m[rank]];
+    const pivotValue = m[rank][col];
+    for (let row = rank + 1; row < rows; row += 1) {
+      const factor = m[row][col] / pivotValue;
+      for (let c = col; c < cols; c += 1) m[row][c] -= factor * m[rank][c];
+    }
+    rank += 1;
+  }
+  return rank;
+}
+
+export interface LLLReduceOptions {
+  /**
+   * BKZ's insert-and-reduce step temporarily supplies a dependent generating
+   * set. Ordinary callers are reducing a basis and must leave this false.
+   */
+  allowDependentGeneratingSet?: boolean;
+}
+
 export function lllReduce(
   inputBasis: Basis,
   delta = 0.75,
+  options: LLLReduceOptions = {},
 ): { reducedBasis: Basis; steps: LLLStep[]; swapCount: number; transform: number[][] } {
+  if (!(delta > 0.25 && delta < 1)) {
+    throw new Error('LLL delta must satisfy 1/4 < delta < 1');
+  }
+  if (inputBasis.length === 0 || inputBasis[0]?.length === 0) {
+    throw new Error('LLL basis must contain at least one non-empty vector');
+  }
+  const dimension = inputBasis[0].length;
+  if (!inputBasis.every((row) => row.length === dimension && row.every(Number.isFinite))) {
+    throw new Error('LLL basis vectors must have equal dimension and finite entries');
+  }
+  if (
+    !options.allowDependentGeneratingSet &&
+    rowRank(inputBasis) < inputBasis.length
+  ) {
+    throw new Error('LLL basis vectors must be linearly independent');
+  }
   const basis = cloneBasis(inputBasis);
   const n = basis.length;
   const steps: LLLStep[] = [];

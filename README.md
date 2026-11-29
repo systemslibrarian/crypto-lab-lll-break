@@ -28,8 +28,8 @@ The live app lets you step through LLL, inspect Gram-Schmidt/Lovász behavior, g
 
 ## Real-World Usage
 
-- **PQC parameter selection** — Kyber / ML-KEM, Dilithium / ML-DSA, and Falcon parameters are chosen so the best known BKZ attack costs at least the target security level.
-- **The lattice estimator** — the standard tool (Albrecht et al.) models exactly this reduce-and-recover attack to price LWE and NTRU instances during standardization.
+- **PQC parameter selection** — ML-KEM, ML-DSA, and Falcon parameters are analyzed against an attack portfolio that includes primal, dual, decoding, and hybrid lattice strategies, not a single BKZ number.
+- **The lattice estimator** — current numeric work must cite a pinned revision of the maintained estimator. The 2015 Albrecht-Player-Scott paper is useful historical taxonomy, but its own 2019 note warns against treating it as the state of the art.
 - **BKZ and SVP records** — progressive BKZ, BKZ 2.0, and lattice sieving (G6K) drive the Darmstadt SVP/LWE challenges that calibrate real-world attack cost.
 - **LLL beyond LWE** — Coppersmith's method (RSA small-root and Håstad attacks), knapsack and early lattice-scheme breaks, and integer-relation detection all rely on LLL reduction.
 
@@ -207,6 +207,27 @@ so low density and large `n` cannot be had together here.
   1 pp. 516-518, the reduced-basis definition (1.4)-(1.5) and Propositions
   (1.11) and (1.12). (1.12) is the licence for inspecting every reduced row
   rather than only the first.
+- Y. Chen and P. Q. Nguyen, "BKZ 2.0: Better Lattice Security Estimates",
+  *ASIACRYPT 2011*, pp. 1-20. doi:[10.1007/978-3-642-25385-0_1](https://doi.org/10.1007/978-3-642-25385-0_1).
+  Used to describe projected blocks and the pruning, recursive preprocessing,
+  radius optimization and early-abort machinery this toy omits. Its simulations
+  concern high-dimensional random reduced bases and block sizes at least about 50;
+  they do not calibrate this browser's beta=2-8 reducer.
+- M. R. Albrecht, R. Player and S. Scott, "On the concrete hardness of Learning
+  with Errors", IACR ePrint [2015/046](https://eprint.iacr.org/2015/046).
+  Used for the attack-family taxonomy and small-secret distinction. The ePrint's
+  2019 update explicitly warns that it is not a current cost reference. Any current
+  estimator result must instead pin the maintained
+  [lattice-estimator](https://github.com/malb/lattice-estimator/tree/67e4e7d7f658b572128c22698a0fb6226e1e8358)
+  revision (reviewed here at commit `67e4e7d7f658b572128c22698a0fb6226e1e8358`).
+- NIST, [FIPS 203](https://doi.org/10.6028/NIST.FIPS.203), August 2024.
+  Used for current ML-KEM terminology, Module-LWE parameters and centered-binomial
+  sampling. It does not publish the historical Kyber core-SVP table used below.
+- CRYSTALS-Kyber, [Algorithm Specifications and Supporting Documentation,
+  version 3.02](https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf),
+  August 4, 2021. Table 4 gives the historical Kyber512 primal core-SVP figures
+  beta=406 and 118 classical bits. These are versioned historical estimates, not
+  current FIPS 203 claims.
 - M. J. Coster, A. Joux, B. A. LaMacchia, A. M. Odlyzko, C.-P. Schnorr and
   J. Stern, "Improved Low-Density Subset Sum Algorithms", *Computational
   Complexity* **2**, 1992, pp. 111-128.

@@ -37,6 +37,24 @@ test('exactly one banner landmark and a working skip link', async ({ page }) => 
   await expect(page.locator('#main-content')).toHaveCount(1);
 });
 
+test('basis changes retire the prior verdict and collinear vectors disable re-basing', async ({ page }) => {
+  const button = page.locator('#same-lattice-btn');
+  const status = page.locator('#same-lattice-label');
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(status).toHaveText('Same lattice. Same det. Uglier basis.');
+
+  await page.locator('#b1-angle').fill('26');
+  await expect(status).toHaveText('Basis changed. Previous same-lattice comparison retired.');
+  await expect(status).not.toContainText('Same lattice. Same det.');
+
+  await page.locator('#b1-angle').fill('0');
+  await page.locator('#b2-angle').fill('0');
+  await expect(page.locator('#det-label')).toHaveText('det(Lambda) = 0.000');
+  await expect(button).toBeDisabled();
+  await expect(status).toContainText('do not form a rank-2 lattice basis');
+});
+
 test('LLL step shows the unimodular-transform invariant', async ({ page }) => {
   await page.locator('#lll-matrix').fill('2 1\n1 2');
   await page.locator('#lll-reset').click();
@@ -55,6 +73,8 @@ test('toy LWE attack recovers by genuine reduction, not the baseline', async ({ 
   const out = page.locator('#lwe-output');
   await expect(out).toContainText(/Lattice attack result: SUCCESS/);
   await expect(out).toContainText(/EXACT MATCH/);
+  await expect(out).toContainText(/Running LLL \(beta=2 convention\)/);
+  await expect(out).toContainText(/no toy BKZ block tour was run/i);
 });
 
 test('moving sliders after Generate does not desync n/q/sigma (bug-1 guard)', async ({

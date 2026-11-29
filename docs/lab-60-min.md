@@ -85,8 +85,10 @@ extraction counts as a lattice break.
 change, and why did it hurt the attack?* Expected: it enlarged the error `e`, so the
 target `(-s, e, +-1)` is no longer unusually short and reduction can't isolate it.
 
-6. Click **"Try Kyber-512 parameters"**: `n=256, q=3329, beta~400, cost~2^117`, no
-   recovery. Use this to bridge to the parameter intuition.
+6. Click **"Try Kyber-512 parameters"**: read the flattened ML-KEM dimension
+   `512`, `q=3329`, illustrative embedding dimension about `1025`, and historical
+   Kyber v3.02 Table 4 values `beta=406` / 118 classical bits. No recovery is run
+   or reported. Use this to bridge to the parameter intuition.
 
 ## Wrap-up (3 min) `[60]`
 

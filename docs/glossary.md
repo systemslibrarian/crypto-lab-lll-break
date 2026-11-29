@@ -57,16 +57,17 @@ first five exhibits. For Exhibit 6 terminology, see the [knapsack exhibit notes]
   falling as LLL improves the basis.
 
 - **SVP (Shortest Vector Problem)** — Find the shortest non-zero vector in a
-  lattice; the toy BKZ in this demo solves SVP *exactly* on small blocks by
-  enumeration (`enumerateSVP`, blocks of size up to 8).
+  lattice; this demo exactly enumerates each tiny *unprojected block span*
+  (`enumerateSVP`, blocks of size up to 8). That is not textbook BKZ's projected
+  local lattice.
 
 - **CVP (Closest Vector Problem)** — Find the lattice point closest to a given
   target point; the primal/Kannan embedding turns an LWE (approximate-CVP)
   instance into an SVP instance so that reduction can attack it.
 
-- **LWE (Learning With Errors)** — The hardness assumption `b = A*s + e (mod q)`
-  with secret `s` and small noise `e`; recovering `s` from `(A, b)` is hard at
-  large parameters and underpins ML-KEM/Kyber, Dilithium, and others.
+- **LWE (Learning With Errors)** — The problem `b = A*s + e (mod q)` with secret
+  `s` and small noise `e`; recovering `s` is hard at suitable parameters. ML-KEM
+  and ML-DSA use module-lattice problems related to LWE, not this plain toy LWE.
 
 - **Primal / Kannan embedding** — A construction that places an LWE instance into
   a lattice (rows `[I | A^T | 0]`, `[0 | qI | 0]`, `[0 | b | 1]`) so that the
@@ -95,7 +96,7 @@ first five exhibits. For Exhibit 6 terminology, see the [knapsack exhibit notes]
   it is the standard way to summarize how strong a reduction (and thus how large
   a `beta`) you need.
 
-- **Lattice estimator** — A tool (e.g. the Albrecht et al. LWE estimator) that
-  predicts the `beta` and cost needed to break given LWE parameters; this demo is
-  *not* one, and Exhibit 5 only gives intuition (`cost ~ 2^(0.292*beta)`), not a
-  certified estimate.
+- **Lattice estimator** — A maintained tool that predicts the `beta` and cost
+  needed to break given LWE parameters; its exact revision should be pinned.
+  This demo is *not* one, and Exhibit 5 only gives intuition
+  (`cost ~ 2^(0.292*beta)`), not a certified estimate.

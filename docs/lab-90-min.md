@@ -103,8 +103,10 @@ lengthens the target vector the attack must isolate.
 1. Exhibit 5: drag `n`. Read the SECURE panel (`SVP approx factor 2^(n/2)`,
    `Estimated beta`, `Attack cost ~ 2^(0.292*beta)`) and the threshold chart (orange
    line near `n = 50`, gold line = current `n`).
-2. Back in Exhibit 4, click **"Try Kyber-512 parameters"**: `n=256, q=3329,
-   beta~400, cost~2^117`, and **no** recovery is reported.
+2. Back in Exhibit 4, click **"Try Kyber-512 parameters"**: it prints the FIPS
+   203 flattened dimension `512`, `q=3329`, illustrative embedding dimension
+   about `1025`, and historical Kyber v3.02 Table 4 values `beta=406` / 118
+   classical bits. **No** recovery is run or reported.
 
 **Checkpoint D:** *Using `cost ~ 2^(0.292*beta)` and the fact that required `beta`
 grows with dimension, explain in two sentences why real parameters resist LLL/BKZ.*
@@ -123,7 +125,8 @@ Have students articulate:
 
 - `beta` is the strength knob of BKZ; larger blocks = stronger, costlier reduction
   that can expose a target vector LLL misses.
-- The toy faithfully shows LLL preprocessing, exact block enumeration,
+- The toy faithfully shows LLL preprocessing, exact enumeration of unprojected
+  block spans,
   lattice-preserving insertion, tours, and convergence — but omits the engineering
   that real attacks require.
 - Security comes from the cost wall (`~2^(0.292*beta)`) at parameters where the

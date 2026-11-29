@@ -82,14 +82,14 @@ app.innerHTML = `
         <button type="button" id="det-help" class="info-dot" aria-label="What does the determinant mean?" title="Absolute determinant gives the area of one grid cell."></button>
       </p>
       <p class="det-tip" id="det-tip" hidden>A row swap can change the sign of the determinant. Its magnitude gives the cell area. Different lattices can have the same cell area.</p>
-      <p class="mono" id="same-lattice-label"></p>
+      <p class="mono" id="same-lattice-label" role="status" aria-live="polite"></p>
     </div>
     <div>
       <label>b1 angle <input id="b1-angle" type="range" min="0" max="180" value="25" /></label>
       <label>b1 length <input id="b1-len" type="range" min="1" max="10" value="5" /></label>
       <label>b2 angle <input id="b2-angle" type="range" min="0" max="180" value="95" /></label>
       <label>b2 length <input id="b2-len" type="range" min="1" max="10" value="4" /></label>
-      <button id="same-lattice-btn" type="button" class="btn">Same lattice, different basis</button>
+      <button id="same-lattice-btn" type="button" class="btn" aria-describedby="same-lattice-label">Same lattice, different basis</button>
       <p>
         A lattice is all integer combinations of two basis vectors. The absolute determinant equals the area of the
         fundamental parallelogram, an invariant under unimodular basis changes.
@@ -184,6 +184,7 @@ app.innerHTML = `
     <summary>Can you answer this now?</summary>
     <p>Q: After many size-reductions and swaps the basis vectors are completely different numbers, yet "Lattice det |det B|" never changes. What else shows that the points stayed the same? A: The displayed integer matrix U takes the original basis to the reduced basis and has determinant +1 or −1. Its inverse also has integer entries, so each basis generates exactly the same points. Equal cell areas alone leave that question open.</p>
   </details>
+  <p class="source-note">Source boundary: the size-reduction and Lovasz tests follow Lenstra-Lenstra-Lovasz (1982), equations (1.4)-(1.5) and algorithm (1.15). LLL guarantees a short approximation; it does not promise an exact shortest vector.</p>
 </section>
 
 <section class="exhibit" id="exhibit-4" aria-labelledby="exhibit-4-title">
@@ -191,18 +192,20 @@ app.innerHTML = `
   <p class="objective"><strong>Goal:</strong> derive why (-s, e, &plusmn;1) is short in the primal embedding, then recover s only when reduction actually exposes that vector - never confusing it with the brute-force baseline.</p>
   <p>
     The instance b = A s + e (mod q) is placed in a primal (Kannan) embedding whose rows are
-    [I | A&#7488; | 0], [0 | qI | 0], [0 | b | 1]. The vector (-s, e, &plusmn;1) is short, so LLL/BKZ
-    surfaces it and the secret is read straight off the first block. Recovery here is genuine
-    lattice reduction; the exhaustive-search baseline only appears, clearly labelled, when reduction
-    fails.
+    [I | A&#7488; | 0], [0 | qI | 0], [0 | b | 1]. The vector (-s, e, &plusmn;1) is short and can be
+    surfaced by LLL or this toy block reducer on selected tiny fixtures; when that happens, the secret
+    is read straight off the first block. That recovery is genuine lattice reduction. The separately
+    labelled exhaustive-search baseline appears only when reduction fails.
   </p>
   <details class="model-note">
     <summary>What this toy BKZ models / omits</summary>
     <p>
-      Models: LLL preprocessing, local block enumeration (exact SVP on small blocks),
+      Models: LLL preprocessing, exact enumeration of this demo's small unprojected block spans,
       lattice-preserving insert-and-reduce, tours, and convergence logging - the shape of BKZ
-      reasoning. Omits: projected-block handling, pruning, floating-point/precision engineering,
-      progressive and modern BKZ variants, and real cost models. Consequence: it teaches how BKZ
+      reasoning. Omits: projected-block handling, pruning, recursive preprocessing, optimized
+      enumeration radii, early abort, floating-point/precision engineering, progressive and modern
+      BKZ variants, and real cost models. It also covers one primal-embedding attack family, not the
+      dual, decoding, hybrid, or small-secret attack portfolio. Consequence: it teaches how BKZ
       thinks, not production cryptanalysis - use a lattice estimator and a real reduction library for
       security claims.
     </p>
@@ -211,8 +214,9 @@ app.innerHTML = `
     <strong>delta vs beta - the two reduction knobs, side by side.</strong>
     <span class="mono">delta</span> (Exhibit 3) tunes how hard <em>LLL</em> tries: higher delta
     demands a better-ordered basis and triggers more swaps.
-    <span class="mono">beta</span> (below) is how big a chunk <em>BKZ</em> solves exactly in each
-    block - <span class="mono">beta=2</span> is just LLL, and larger beta reaches shorter first
+    <span class="mono">beta</span> (below) is the size of the unprojected block span this demo
+    enumerates exactly - <span class="mono">beta=2</span> runs plain LLL, and larger beta runs the
+    toy block reducer and can reach shorter first
     vectors on the same input. They are two points on one spectrum: reduction strength.
   </div>
   <div class="controls-row">
@@ -233,10 +237,11 @@ app.innerHTML = `
   </div>
   <p class="meter-caption">
     <strong>What am I looking at?</strong> This measures how close the shortest vector reduction
-    actually found is to the expected length of the target <span class="mono">(-s, e, 1)</span>
-    vector. <strong>100%</strong> means reduction surfaced something at or below the target length
-    (the secret is exposed); a lower number means the shortest vector is still that many times too
-    long, so the secret stays hidden. It is a continuous "how close did we get", not a pass/fail.
+    actually found is to the expected-distribution length of the target
+    <span class="mono">(-s, e, 1)</span> vector. <strong>100%</strong> means only that reduction
+    found a vector at or below that expected reference. The exact-secret comparison decides whether
+    the secret was exposed. A lower number means the shortest vector is still that many times too
+    long. This is a continuous norm comparison, not a success verdict.
   </p>
   <div class="embed-viz" id="embed-viz">
     <h3 class="embed-title">The embedding, by block <span class="embed-hint">(generate an instance to populate)</span></h3>
@@ -282,27 +287,26 @@ app.innerHTML = `
     <em>shape</em> of the dependence: beta rises with dimension and falls as the noise-to-modulus
     gap widens. Its absolute values are wrong outside the toy regime, and badly so. Slide n to 256
     with Kyber's q and it returns <span class="mono">beta&asymp;11</span>, cost
-    <span class="mono">~2^3</span>. Published core-SVP estimates for ML-KEM-512 are
-    <span class="mono">beta</span> in the low 400s and cost <span class="mono">~2^117</span> - about
-    37x on beta, and the difference between "trivial" and "out of reach". The
+    <span class="mono">~2^3</span>. For historical comparison, Kyber v3.02 Table 4 reports
+    <span class="mono">beta=406</span> and 118-bit classical core-SVP hardness - about
+    37x on beta, and the difference between "trivial" and "out of reach". These
+    are historical Kyber v3.02 Table 4 figures, not a current FIPS 203 estimate. The
     <span class="mono">n&asymp;50</span> marker on the chart is not derived from this formula either;
     it is a hand-placed reminder of roughly where a browser-scale reduction stops finding the target,
     not a security boundary.
     Real numbers come from the
     <a href="https://github.com/malb/lattice-estimator" target="_blank" rel="noopener">lattice estimator</a>,
     which models sieving/BKZ cost far more carefully.
-    <button type="button" id="beta-help" class="info-dot" aria-label="Where does the beta formula come from?" title="beta grows with dimension n and shrinks as the noise-to-modulus ratio widens the unique-shortest-vector gap; log2(q/sigma) sizes that gap."></button>
+    <button type="button" id="beta-help" class="info-dot" aria-label="Why does this lab use the beta heuristic?" title="This lab-authored directional heuristic makes beta rise with dimension and fall as q/sigma grows. It is not derived by a cited estimator paper."></button>
   </p>
   <p class="det-tip" id="beta-tip" hidden>
-    Where the formula comes from: the primal embedding has a unique shortest vector whose gap over
-    the next-shortest scales with q/sigma (more headroom between noise and modulus = easier to
-    isolate). The block size beta needed to find it grows with the dimension n and shrinks as that
-    gap widens - hence beta &asymp; n / (2&middot;log2(q/sigma)). It is a back-of-envelope sizing,
-    deliberately dropping the constants and correction terms a real estimator keeps - and those are
-    exactly the terms that dominate at real parameters, which is why the formula and the
-    "Try Kyber-512 parameters" button in Exhibit 4 give answers two orders of magnitude apart. The
-    button reports a published core-SVP style figure; this formula reports a slope. Trust the button
-    for the number and the formula for the direction.
+    Why the lab chose this formula: it is a lab-authored directional heuristic that makes beta rise
+    with dimension n and fall as q/sigma grows. No cited paper derives this expression, and it drops
+    the attack choices, constants, success model, and corrections a maintained estimator keeps.
+    <a href="https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf" target="_blank" rel="noopener">Kyber v3.02 Table 4</a>
+    instead reports the historical Kyber512 core-SVP figures beta=406 and 118 classical bits. Those
+    are versioned historical figures, not a current FIPS 203 estimate; use the formula only for the
+    direction of the toy curve.
   </p>
   <canvas id="threshold-chart" width="900" height="260" role="img" aria-label="Security threshold chart: rough teaching model of how required BKZ block size and cost climb with dimension n"></canvas>
   <p>
@@ -564,8 +568,10 @@ const b2Angle = byId<HTMLInputElement>('b2-angle');
 const b2Len = byId<HTMLInputElement>('b2-len');
 const detLabel = byId<HTMLParagraphElement>('det-label');
 const sameLatticeLabel = byId<HTMLParagraphElement>('same-lattice-label');
+const sameLatticeButton = byId<HTMLButtonElement>('same-lattice-btn');
 const latticeCanvas = byId<HTMLCanvasElement>('lattice-canvas');
 let latticeBasis: Basis = [vec2FromPolar(25, 5), vec2FromPolar(95, 4)];
+let hasSameLatticeVerdict = false;
 
 function updateSliderAria(el: HTMLInputElement, label: string): void {
   el.setAttribute('aria-valuenow', el.value);
@@ -578,12 +584,23 @@ function bindRangeAria(el: HTMLInputElement, label: string): void {
   update();
 }
 
-function renderEx1(): void {
+function renderEx1(inputsChanged = false): void {
   latticeBasis = [
     vec2FromPolar(Number(b1Angle.value), Number(b1Len.value)),
     vec2FromPolar(Number(b2Angle.value), Number(b2Len.value)),
   ];
   const det = Math.abs(determinant2(latticeBasis[0], latticeBasis[1]));
+  const isDegenerate = det < 1e-9;
+  const previousWasVerdict = hasSameLatticeVerdict;
+  if (inputsChanged) hasSameLatticeVerdict = false;
+  sameLatticeButton.disabled = isDegenerate;
+  if (isDegenerate) {
+    sameLatticeLabel.textContent = 'These collinear vectors do not form a rank-2 lattice basis. Move an angle before applying a basis change.';
+  } else if (inputsChanged && previousWasVerdict) {
+    sameLatticeLabel.textContent = 'Basis changed. Previous same-lattice comparison retired.';
+  } else if (sameLatticeLabel.textContent?.startsWith('These collinear vectors')) {
+    sameLatticeLabel.textContent = '';
+  }
   detLabel.textContent = `det(Lambda) = ${det.toFixed(3)}`;
   latticeCanvas.setAttribute('aria-label', `Lattice canvas with determinant ${det.toFixed(3)}`);
   drawBasisScene(latticeCanvas, latticeBasis, latticeBasis, undefined, 'Original basis in red');
@@ -593,7 +610,9 @@ function renderEx1(): void {
   updateSliderAria(b2Len, 'b2 length');
 }
 
-[b1Angle, b1Len, b2Angle, b2Len].forEach((el) => el.addEventListener('input', renderEx1));
+[b1Angle, b1Len, b2Angle, b2Len].forEach((el) =>
+  el.addEventListener('input', () => renderEx1(true)),
+);
 bindRangeAria(b1Angle, 'b1 angle');
 bindRangeAria(b1Len, 'b1 length');
 bindRangeAria(b2Angle, 'b2 angle');
@@ -637,7 +656,8 @@ function bindTipToggle(buttonId: string, tipId: string): void {
 bindTipToggle('det-help', 'det-tip');
 bindTipToggle('beta-help', 'beta-tip');
 
-byId<HTMLButtonElement>('same-lattice-btn').addEventListener('click', () => {
+sameLatticeButton.addEventListener('click', () => {
+  if (sameLatticeButton.disabled) return;
   const t = unimodularChoices[randInt(0, unimodularChoices.length - 1)]!;
   const b1 = latticeBasis[0];
   const b2 = latticeBasis[1];
@@ -645,6 +665,7 @@ byId<HTMLButtonElement>('same-lattice-btn').addEventListener('click', () => {
   const nb2: Vec = [t[1][0] * b1[0] + t[1][1] * b2[0], t[1][0] * b1[1] + t[1][1] * b2[1]];
   drawBasisScene(latticeCanvas, [nb1, nb2], [nb1, nb2], undefined, 'Same lattice. Same det. Uglier basis.');
   sameLatticeLabel.textContent = 'Same lattice. Same det. Uglier basis.';
+  hasSameLatticeVerdict = true;
 });
 
 const gsoInputs = ['gso-a11', 'gso-a12', 'gso-a21', 'gso-a22'].map((id) => byId<HTMLInputElement>(id));
@@ -1191,6 +1212,7 @@ byId<HTMLButtonElement>('lwe-generate').addEventListener('click', async () => {
   const m = lweInstance.A.length;
   const lattice = buildLWELattice(lweInstance.A, lweInstance.b, q);
   lweOutput.textContent = [
+    'Toy distribution: each secret coefficient is uniform in {0,1,2,3,4}; noise is round(N(0, sigma^2)).',
     `Secret s = [${lweInstance.secret.join(', ')}]`,
     `Samples m = ${m}`,
     `A (${m}x${n}):`,
@@ -1229,39 +1251,49 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
     const beta = Number(lweBeta.value);
     lweProgress.value = 55;
     const lattice = buildLWELattice(lweInstance.A, lweInstance.b, q);
-    const bkz = bkzReduce(lattice, beta);
+    const reduction =
+      beta > 2
+        ? bkzReduce(lattice, beta)
+        : {
+            reducedBasis: lllReduce(lattice).reducedBasis,
+            tours: 0,
+            improvements: 0,
+            blockImprovements: [],
+            tourLogs: [],
+          };
     lweProgress.value = 80;
     // Recover from the SAME basis we just reduced and report, so the beta slider
     // genuinely drives the attack instead of a hidden second reduction.
     const result =
       n >= 20
-        ? { success: false, recovered: null, shortVec: null, recoverMethod: 'none' as const }
-        : recoverFromReducedBasis(bkz.reducedBasis, lweInstance.A, lweInstance.b, q, n, sigma);
+        ? { success: false, latticeSuccess: false, recovered: null, shortVec: null, recoverMethod: 'none' as const }
+        : recoverFromReducedBasis(reduction.reducedBasis, lweInstance.A, lweInstance.b, q, n, sigma);
     const ok = result.success && result.recovered !== null;
     const shortNorm = result.shortVec ? norm(result.shortVec) : null;
     const targetNorm = estimateTargetNorm(n, lweInstance.A.length, sigma);
     const gapScore = scoreFromNormGap(shortNorm, targetNorm);
-    lweOutput.textContent += `\n\nRunning BKZ-${beta} on ${lattice.length}-dim lattice...`;
-    lweOutput.textContent += `\nTours: ${bkz.tours}, improvements: ${bkz.improvements}`;
-    if (bkz.tourLogs.length > 0) {
+    const reductionLabel = beta === 2 ? 'LLL (beta=2 convention)' : `toy unprojected BKZ-${beta}`;
+    lweOutput.textContent += `\n\nRunning ${reductionLabel} on ${lattice.length}-dim lattice...`;
+    lweOutput.textContent += `\nTours: ${reduction.tours}, improvements: ${reduction.improvements}`;
+    if (reduction.tourLogs.length > 0) {
       lweOutput.textContent += '\nTour log:';
-      for (const t of bkz.tourLogs) {
+      for (const t of reduction.tourLogs) {
         lweOutput.textContent += `\n  tour ${t.tour}: ${t.improvementsInTour} improvements${t.converged ? ' (converged)' : ''}`;
       }
     }
-    if (bkz.blockImprovements.length > 0) {
+    if (reduction.blockImprovements.length > 0) {
       lweOutput.textContent += '\nBlock improvements:';
-      for (const imp of bkz.blockImprovements.slice(0, 8)) {
+      for (const imp of reduction.blockImprovements.slice(0, 8)) {
         lweOutput.textContent += `\n  [${imp.blockStart}..${imp.blockEnd}] ||b0|| ${imp.headNormBefore.toFixed(3)} -> ${imp.insertedNorm.toFixed(3)}`;
       }
-      if (bkz.blockImprovements.length > 8) {
-        lweOutput.textContent += `\n  ... ${bkz.blockImprovements.length - 8} more`;
+      if (reduction.blockImprovements.length > 8) {
+        lweOutput.textContent += `\n  ... ${reduction.blockImprovements.length - 8} more`;
       }
     }
     if (result.shortVec) {
       lweOutput.textContent += `\nShortest basis vector found: [${result.shortVec.join(', ')}]`;
       lweOutput.textContent += `\nNorm: ${shortNorm!.toFixed(4)}`;
-      lweOutput.textContent += `\nTarget-like norm estimate: ${targetNorm.toFixed(4)} (gap ${(shortNorm! / targetNorm).toFixed(2)}x)`;
+      lweOutput.textContent += `\nExpected-distribution target-norm reference: ${targetNorm.toFixed(4)} (gap ${(shortNorm! / targetNorm).toFixed(2)}x)`;
       // Reveal the primal-embedding structure of the recovered vector so the
       // lesson is visible, not asserted: the LWE vector is (-s, e, +-1). When
       // reduction surfaces that vector, its three blocks line up with the
@@ -1290,7 +1322,7 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
     // distinguish from a miss is not a break.
     const exact =
       !!result.recovered && result.recovered.join(',') === lweInstance.secret.join(',');
-    const latticeOk = ok && result.recoverMethod === 'short-vector' && exact;
+    const latticeOk = result.latticeSuccess && exact;
     lweOutput.textContent += `\n\nLattice attack result: ${latticeOk ? 'SUCCESS - secret read off a reduced short vector' : 'FAILED - reduction did not expose the (-s, e, +-1) vector'}`;
     if (ok && result.recoverMethod === 'short-vector' && !exact) {
       lweOutput.textContent +=
@@ -1314,7 +1346,11 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
         lweOutput.textContent += `\n  actual secret:   [${lweInstance.secret.join(', ')}]`;
       }
     }
-    lweOutput.textContent += `\n${summarizeBKZImpact(bkz.tours, bkz.improvements, ok, result.recoverMethod)}`;
+    lweOutput.textContent += `\n${
+      beta === 2
+        ? 'Why this run mattered: beta=2 uses plain LLL; no toy BKZ block tour was run.'
+        : summarizeBKZImpact(reduction.tours, reduction.improvements, ok, result.recoverMethod)
+    }`;
     // The meter reports the NORM GAP, which is a real measurement — but its
     // label must not promise a break the byte comparison did not confirm. A
     // gap at or under 1 scores 100 because the vector is as short as the
@@ -1354,15 +1390,15 @@ byId<HTMLButtonElement>('kyber-try').addEventListener('click', () => {
   const lweDim = k * degree; // 512
   const q = 3329;
   const embedDim = 2 * lweDim + 1; // ~1025
-  const reqBeta = 400;
-  const costExp = 0.292 * reqBeta;
+  const reqBeta = 406;
+  const classicalCoreSvpBits = 118;
   lweOutput.textContent += `\n\nKyber-like test (illustrative figures -- nothing below is computed here):`;
   lweOutput.textContent += `\nML-KEM-512: k=${k} polynomials of degree ${degree}, so LWE dimension = k*${degree} = ${lweDim}.`;
   lweOutput.textContent += `\nq=${q}, error = centered binomial (eta1=3, eta2=2), primal embedding dimension ~${embedDim}.`;
   lweOutput.textContent += '\nBKZ-2 (LLL) does not recover target-length vectors in this regime.';
-  lweOutput.textContent += `\nRequired block size beta~${reqBeta}, cost~2^${costExp.toFixed(0)} operations.`;
-  lweOutput.textContent += '\nThat beta/cost pair is a core-SVP style estimate of the kind the CRYSTALS-Kyber';
-  lweOutput.textContent += '\nspecification reports for Kyber-512. It is NOT the output of Exhibit 5\'s teaching';
+  lweOutput.textContent += `\nHistorical Kyber v3.02 Table 4: beta=${reqBeta}, classical core-SVP hardness=${classicalCoreSvpBits} bits.`;
+  lweOutput.textContent += '\nThose figures belong to the August 2021 Kyber v3.02 analysis, not to FIPS 203';
+  lweOutput.textContent += '\nand not to Exhibit 5\'s teaching';
   lweOutput.textContent += '\nformula: that formula returns beta~11 at n=256, roughly 37x too small. See the';
   lweOutput.textContent += '\n"Rough teaching model" note under Exhibit 5 -- the formula gives a shape, this a number.';
   lweOutput.textContent += '\nThis is why real Kyber parameters resist LLL/BKZ at practical resources.';
@@ -1436,11 +1472,11 @@ function renderEx5(): void {
   ].join('\n');
   // The right column is the SAME toy heuristic evaluated at Kyber-like q, not a
   // security estimate for Kyber. At n=256 it returns beta~11 / cost~2^3, while
-  // published core-SVP estimates for ML-KEM-512 are beta in the low 400s and a
-  // cost near 2^117. Both numbers are shown so the gap is visible rather than
-  // implied.
-  const kyberBeta = 400;
-  const kyberCostExp = 0.292 * kyberBeta;
+  // Kyber v3.02 Table 4's historical core-SVP figures are beta=406 and 118
+  // classical bits. Both numbers are shown so the gap is visible rather than
+  // implied, and are not presented as a current FIPS 203 estimate.
+  const kyberBeta = 406;
+  const kyberClassicalBits = 118;
   const heuristicAt256 = 256 / (2 * Math.log2(q / sigma));
   exploreRight.textContent = [
     'SAME HEURISTIC, at Kyber-like q',
@@ -1449,8 +1485,8 @@ function renderEx5(): void {
     `Heuristic beta~${beta.toFixed(2)}`,
     `Heuristic cost~2^${costExp.toFixed(2)}`,
     '',
-    'For contrast, real ML-KEM-512:',
-    `  LWE dimension 512 (k=2 x degree 256), beta~${kyberBeta}, cost~2^${kyberCostExp.toFixed(0)}`,
+    'For contrast: ML-KEM-512 parameters plus historical Kyber v3.02 figures:',
+    `  LWE dimension 512 (k=2 x degree 256); v3.02: beta=${kyberBeta}, ${kyberClassicalBits} classical bits`,
     `  this heuristic at n=256 gives beta~${heuristicAt256.toFixed(1)}`,
     `  -> off by a factor of ~${(kyberBeta / heuristicAt256).toFixed(0)} on beta. Do not extrapolate it.`,
     insecure ? 'Status: still toy scale' : 'Status: real parameters are out of reach -- but that',

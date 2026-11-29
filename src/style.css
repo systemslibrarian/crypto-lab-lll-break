@@ -513,6 +513,11 @@ progress {
   font-size: 0.88rem;
 }
 
+.det-tip a {
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* ---- Exhibit 4 embedding block visualization ---- */
 .embed-viz {
   margin: 12px 0;

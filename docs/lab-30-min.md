@@ -66,8 +66,10 @@ reduction.
 3. Raise `sigma` to ~9-10, regenerate, and rerun. Show the attack now often FAILS,
    and if `n <= 8` the **"Teaching baseline: brute force"** may still find `s`.
    Stress: that is exhaustive search, **not** a lattice break.
-4. Click **"Try Kyber-512 parameters"**: it prints `n=256, q=3329, beta~400,
-   cost~2^117` and reports **no** recovery.
+4. Click **"Try Kyber-512 parameters"**: it separates the FIPS 203 values
+   (`k=2`, degree `256`, flattened dimension `512`, `q=3329`, illustrative
+   embedding dimension about `1025`) from historical Kyber v3.02 Table 4
+   (`beta=406`, 118 classical bits) and reports **no** recovery.
 
 **Point to make:** the secret rides on the short `(-s, e, +-1)` vector; reduction
 either exposes it or it doesn't. Brute force is a separate, honest baseline.

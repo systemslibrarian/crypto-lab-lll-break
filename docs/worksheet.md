@@ -117,11 +117,12 @@ secret". Did you break LWE? Explain the difference between the two recovery path
 >
 > ______________________________________________________________________
 
-**Q14.** Click "Try Kyber-512 parameters". Record the printed `n`, `q`, required
-`beta`, and cost exponent. Does the app report recovering the secret? Why is that
-the correct behavior?
+**Q14.** Click "Try Kyber-512 parameters". Record the flattened LWE dimension,
+`q`, illustrative embedding dimension, and historical Kyber v3.02 Table 4
+`beta` / classical-bit figures. Does the app run or report a recovery? Why is
+that the correct behavior?
 
-> n = ______   q = ______   beta ~ ______   cost ~ 2^______   Recovered? ____
+> dimension = ______   q = ______   embedding ~ ______   beta = ______   bits = ______   Recovered? ____
 >
 > ______________________________________________________________________
 

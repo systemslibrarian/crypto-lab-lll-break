@@ -83,11 +83,11 @@ is exhaustive search over the tiny `{0..4}^n` secret space (`n <= 8`), not
 reduction. The app explicitly says "do NOT count baseline recovery as a lattice
 break." A genuine break requires reduction to expose the `(-s, e, +-1)` vector.
 
-**A14.** `n = 256`, `q = 3329`, required `beta ~ 400`, cost `~2^117`. The app does
-**not** report recovery — it only prints the regime. That is correct: real Kyber
-parameters put the required block size, and therefore the cost, far out of reach,
-so no recovery should (or does) occur. The button is hard-wired never to claim a
-break.
+**A14.** Flattened LWE dimension `512` (`k=2` polynomials of degree `256`),
+`q=3329`, illustrative matching-sample embedding dimension about `1025`, and
+historical Kyber v3.02 Table 4 `beta=406` / 118 classical bits. The app does
+**not** run or report recovery — it only prints a versioned comparison. The
+historical estimate is not a current FIPS 203 security claim.
 
 ## Part E — Parameter Explorer
 

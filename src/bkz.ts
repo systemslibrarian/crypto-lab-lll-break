@@ -176,7 +176,9 @@ export function bkzReduce(
         // pulled to the front. Overwriting block[0] instead (the old shortcut)
         // only preserves the lattice when short's coefficient on block[0] is +-1.
         const generating = [short.slice(), ...block];
-        const blockReduced = lllReduce(generating).reducedBasis.filter((v) => dot(v, v) > 1e-9);
+        const blockReduced = lllReduce(generating, 0.75, {
+          allowDependentGeneratingSet: true,
+        }).reducedBasis.filter((v) => dot(v, v) > 1e-9);
         for (let k = 0; k < block.length && k < blockReduced.length; k += 1) {
           basis[i + k] = blockReduced[k];
         }
@@ -384,7 +386,10 @@ function recoverFromShortVector(
 }
 
 export interface LWEAttackResult {
+  /** Any recovery, including the deliberately separate brute-force baseline. */
   success: boolean;
+  /** Recovery came from a target-shaped vector in the reduced lattice basis. */
+  latticeSuccess: boolean;
   recovered: number[] | null;
   shortVec: Vec | null;
   recoverMethod: 'short-vector' | 'bruteforce' | 'none';
@@ -425,17 +430,23 @@ export function recoverFromReducedBasis(
     if (recoveredFromShort) {
       const check = checkCandidate(A, b, q, recoveredFromShort, sigma);
       if (check.ok) {
-        return { success: true, recovered: recoveredFromShort, shortVec: c.v, recoverMethod: 'short-vector' };
+        return {
+          success: true,
+          latticeSuccess: true,
+          recovered: recoveredFromShort,
+          shortVec: c.v,
+          recoverMethod: 'short-vector',
+        };
       }
     }
   }
 
   const recovered = bruteForceRecover(A, b, q, n, sigma);
   if (!recovered) {
-    return { success: false, recovered: null, shortVec, recoverMethod: 'none' };
+    return { success: false, latticeSuccess: false, recovered: null, shortVec, recoverMethod: 'none' };
   }
 
-  return { success: true, recovered, shortVec, recoverMethod: 'bruteforce' };
+  return { success: true, latticeSuccess: false, recovered, shortVec, recoverMethod: 'bruteforce' };
 }
 
 /**
@@ -452,7 +463,7 @@ export function attackLWE(
   beta = 2,
 ): LWEAttackResult {
   if (n >= 20) {
-    return { success: false, recovered: null, shortVec: null, recoverMethod: 'none' };
+    return { success: false, latticeSuccess: false, recovered: null, shortVec: null, recoverMethod: 'none' };
   }
 
   const lattice = buildLWELattice(A, b, q);
