@@ -37,7 +37,7 @@ app.innerHTML = `
   </div>
   <aside class="cl-hero-why" aria-label="Why it matters">
     <span class="cl-hero-why-label">WHY IT MATTERS</span>
-    <p class="cl-hero-why-text">Quantum computers already exist. ML-KEM (derived from Kyber) and ML-DSA (derived from Dilithium) use module-lattice problems and aim to resist even a future machine capable of breaking deployed RSA keys. The small ordinary lattices here illustrate the geometry. Their results do not measure the security of either standard.</p>
+    <p class="cl-hero-why-text">Quantum computers exist today. Fault tolerance controls errors. Q-Day also requires the scale and speed to break real public-key systems. ML-KEM (derived from Kyber) and ML-DSA (derived from Dilithium) use module-lattice problems and aim to stay secure even then. The small ordinary lattices here illustrate the geometry. Their results do not measure the security of either standard.</p>
   </aside>
 </header>
 <section class="exhibit" id="lab-controls" aria-labelledby="lab-controls-title">
