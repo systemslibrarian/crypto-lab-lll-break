@@ -2,7 +2,7 @@
 
 ## What It Is
 
-This demo shows LLL lattice reduction and toy BKZ reduction on Learning With Errors (LWE) embeddings in the browser. It focuses on the attacker workflow: reduce a basis, search for short vectors, and test whether secret recovery is possible at a chosen parameter set. The core problem illustrated is how SVP-approximation quality affects practical LWE attacks. This is a post-quantum cryptography educational model, not a production cryptanalytic tool and not evidence that LLL breaks real Kyber parameters. A sixth exhibit turns the same reducer on a historical target: a toy Merkle-Hellman trapdoor knapsack, where LLL recovers message bits from public data alone, and where the lesson is why NP-completeness never secured the scheme.
+This demo shows LLL lattice reduction and toy BKZ reduction on Learning With Errors (LWE) embeddings in the browser. It focuses on the attacker workflow: reduce a basis, search for short vectors, and test whether secret recovery is possible at a chosen parameter set. The core problem illustrated is how SVP-approximation quality affects practical LWE attacks. This is a post-quantum cryptography educational model, not a production cryptanalytic tool and not evidence that LLL breaks real Kyber parameters. A sixth exhibit turns the same reducer on a historical target: a toy Merkle-Hellman trapdoor knapsack, where LLL recovers message bits from public data alone, and where the lesson is why NP-completeness never secured the scheme. In the **Challenge**, students write that knapsack attack themselves in Python: they build the lattice basis from a fresh toy key, reduce it with this lab's LLL, read the message bits out of a short row, and measure how often it works.
 
 ## When to Use It
 
@@ -59,6 +59,7 @@ npm run dev
 | 4 | Break a Toy LWE Instance | Derive why `(-s, e, +-1)` is short in the primal embedding, and recover `s` by genuine reduction — never confusing it with the brute-force baseline. A color-coded block view of the embedding matrix (secret / error-q-ary / embed columns) animates the bottom-row-minus-`sum(s_i·row_i)` cancellation so the short vector visibly emerges; the norm-gap confidence meter carries a "what am I looking at" caption. |
 | 5 | Parameter Explorer | Explain why tiny parameters fall to LLL/BKZ while Kyber-like dimensions push the required `beta` (and cost) out of reach. The `n≈50` line and `beta ≈ n/(2·log2(q/sigma))` formula are labelled on-screen as a rough teaching model (not a security estimate — real numbers come from the lattice estimator), with a one-line derivation tooltip for `beta`. |
 | 6 | Knapsack Trapdoors and the Limits of Worst-Case Hardness | Build a toy Merkle-Hellman trapdoor knapsack, encrypt with it, decrypt with the trapdoor, then recover the message bits from **public data alone** by handing a Lagarias-Odlyzko lattice to the same LLL engine. Say why "subset sum is NP-complete" never protected it: NP-completeness is about the *hardest* instances, and a cryptosystem is a *distribution*. |
+| Challenge | Write the Knapsack Attack in Python | Build basis (2.4) from the public weights and the ciphertext of a fresh 10-bit toy key, reduce it with `oracle.reduce` (this lab's LLL), read the message bits out of a reduced row, and explain why the message vector `(x, 0)` is short enough for LLL to find. |
 
 Every canvas carries a persistent legend (red = your input basis, green = current/reduced basis, dashed cyan = Gram-Schmidt directions, dots = lattice points) so the visuals read without reverse-engineering the code.
 
@@ -241,6 +242,70 @@ Merkle-Hellman (2) as `>` and drops the prime on `a'` in (8). Both corruptions
 change the mathematics. The paper's own n=5 example independently settles the
 first - its step-2 residue is exactly `a'_2 = 196` and its printed answer is
 `x_2 = 1`, which a strict `>` cannot produce.
+
+## Challenge: Read the Knapsack Message Bits with LLL, in Python
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-lll-break/#challenge) lets
+students write and run Python in the page. It has one exercise, at advanced level.
+
+Every game makes a new toy Merkle-Hellman key with this lab's own `generateKeyPair(10, 6)` (10
+public weights of at most 17 bits, density about 0.61) and encrypts a new random message of 10 bits,
+not all 0 and not all 1, with `encryptBits`. Fresh randomness comes from the browser, not from the
+seeded stream of Reproducible Labs.
+
+| Call | What it gives |
+| --- | --- |
+| `oracle.info()` | `{"weights": [a_1, ..., a_10], "ciphertext": M}`. Free, at most 8 calls. Nothing private. |
+| `oracle.reduce(basis)` | this lab's `lllReduce` with delta 0.99 (the constant of Exhibit 6), checked afterwards with `verifyExactLatticeTransform`. At most 2 calls. The basis must be square, 2 to 11 rows of whole numbers, linearly independent, and inside the same screen as Exhibit 6: rows x (largest number)^2 <= 2^53 - 1. |
+
+The program returns `list[int]`: 10 bits, bit i for weight a_i. A game is won only when both of
+these are true:
+
+1. The bits encrypt to M (`verifyCandidate`).
+2. They come out of a row that `oracle.reduce` returned for basis (2.4) of this game
+   (`lagariasOdlyzkoBasis`, read with `readCandidateBits`): for M as they are, or for
+   sum(a) - M with every bit flipped, as in Algorithm SV step (4).
+
+The second rule is a change from a plain "the bits re-encrypt" rule, and it is deliberate. The key
+generator allows at most 24 weights and the exact-arithmetic screen about 20, so trying all 2^n
+messages, or meeting in the middle with 2^(n/2) sums, always fits in the 4-second limit of a game.
+The game therefore also checks the lattice route: a program that never reduces basis (2.4) of its game
+loses, even with the right bits, and the panel says "This game's basis was never reduced". The game
+sees the oracle calls and the answer, not how the program chose its bits. So a program that reduces the right
+basis, ignores the rows and then tries every message wins as well. The panel says this openly and
+asks students to read the bits out of a row. The basis must be exactly (2.4), with the same signs and
+the same order of rows: other bases can also work for this attack, but they do not count.
+
+Predicted and measured results: the worked solution (two passes, as in Exhibit 6) won all 4,000
+fresh games measured with this lab's LLL, 3,995 of them on the first pass. A separate program with its
+own key generator and an all-integer LLL won 6,000 of 6,000, 5,995 of them on the first pass. The
+starter and the control (the same program without `oracle.reduce`) win no game. An exception, a
+wrong return type, a refused basis or a call over the limit stops the run as an error and is never
+counted as a win.
+Merkle-Hellman is historical and broken; the result says nothing about lattice-based standards.
+
+The rules of the game are in `src/challenge/knapsack-bits.ts`. Python runs in the browser with
+Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `lll-break-python-kit.zip`, which plays the same game on your
+own computer with Python 3.10 or newer and nothing else. `python/labkit/lll.py` repeats this lab's
+LLL step by step, so the kit returns the same reduced bases as the page. Its source is in
+[`python/`](python/), with its own [README](python/README.md). The expected values in
+`python/fixtures/knapsack-bits.json` were computed with exact rational arithmetic in a separate
+script, not with this lab's code, and both the page tests and the kit tests reproduce them.
+
+## Build & Verify
+
+```bash
+npm install
+npm run verify          # algorithm, knapsack (24 named checks) and guardrail verification
+npm test                # kit: 12 Python tests; unit: 4 node tests, then 14 Vitest tests of the Challenge
+npm run build           # reading-list check, publish-request test, type check, production build
+npm run test:ui         # Playwright smoke tests (30) against the built app
+npm run test:a11y       # WCAG gate (2 drives) and the Challenge browser spec (14 tests), built app
+npm run test:mutations  # the knapsack exhibit's own 19 deliberate mistakes
+npm run test:challenge-mutations   # 55 deliberate mistakes in the Challenge rules, each caught by a named test
+```
 
 ## Documentation
 

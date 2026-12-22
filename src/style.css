@@ -164,7 +164,9 @@ h2 {
   grid-template-columns: minmax(0, 1fr);
 }
 
-label {
+/* `:where(:not(#challenge *))` keeps these element rules away from the Challenge panel, which
+   styles its own controls, and adds no specificity. */
+label:where(:not(#challenge *)) {
   display: block;
   margin-bottom: 8px;
 }
@@ -189,25 +191,25 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-input,
-select,
-textarea,
-button,
-progress {
+input:where(:not(#challenge *)),
+select:where(:not(#challenge *)),
+textarea:where(:not(#challenge *)),
+button:where(:not(#challenge *)),
+progress:where(:not(#challenge *)) {
   width: 100%;
   margin-top: 6px;
 }
 
-textarea,
+textarea:where(:not(#challenge *)),
 .panel,
 .mono {
   font-family: var(--font-mono);
 }
 
-textarea,
-input,
-select,
-button {
+textarea:where(:not(#challenge *)),
+input:where(:not(#challenge *)),
+select:where(:not(#challenge *)),
+button:where(:not(#challenge *)) {
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--line);
@@ -825,3 +827,82 @@ footer {
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+/* The shared stylesheet draws the callout, its link and the two badges with --accent. */
+.challenge-callout,
+#challenge {
+  --accent: var(--line-cyan);
+}
+
+.challenge-callout {
+  margin: 0 0 18px;
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+}
+
+.challenge-callout a {
+  font-weight: 700;
+}
+
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--line-cyan);
+  --student-accent-hover: var(--line-cyan);
+  --student-accent-ink: #06101f;
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--bg-soft);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--bg-soft);
+  --student-surface-3: var(--line);
+  --student-border: var(--line);
+  --student-border-strong: var(--line-control);
+  --student-text: var(--text);
+  --student-text-dim: var(--text);
+  --student-text-muted: var(--muted);
+  --student-neutral: var(--text);
+  --student-neutral-bg: var(--bg-soft);
+  --student-ok: var(--line-green);
+  --student-ok-bg: color-mix(in srgb, var(--green) 14%, var(--panel));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--line-amber);
+  --student-warning-bg: color-mix(in srgb, var(--amber) 14%, var(--panel));
+  --student-alarm: var(--red);
+  --student-alarm-bg: color-mix(in srgb, var(--red) 14%, var(--panel));
+  --student-alarm-ink: var(--text);
+  --student-display: var(--font-sans);
+  box-sizing: border-box;
+  /* The width of an exhibit: #app is min(1200px, 100%) wide with 16px padding. */
+  width: calc(min(1200px, 100%) - 32px);
+  margin: 18px auto 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-soft) 92%, transparent), var(--bg-soft));
+  /* Clears the sticky site header when a link scrolls here. */
+  scroll-margin-top: 5rem;
+}
+
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
+
+#challenge pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+@media (max-width: 480px) {
+  #challenge {
+    width: calc(100% - 20px);
+    padding: 10px;
+  }
+}
+
+@media (min-width: 1440px) {
+  #challenge {
+    width: calc(min(1360px, 100%) - 32px);
+  }
+}

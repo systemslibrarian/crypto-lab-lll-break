@@ -224,7 +224,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // The Challenge runs Python in a sandboxed frame, where localStorage throws. Act in the page only.
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -314,8 +318,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#mh-decrypt')).toBeDisabled();
   await expect(page.locator('#mh-attack')).toBeDisabled();
 
-  // Thirteen disclosures, all shut.
-  await expect(page.locator('details')).toHaveCount(13);
+  // Thirteen disclosures, all shut. (`#app`: the Challenge panel below the exhibits has its own.)
+  await expect(page.locator('#app details')).toHaveCount(13);
   await expect(page.locator('details[open]')).toHaveCount(0);
 
   await settle(page);
@@ -1095,9 +1099,22 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#lab-status')).toContainText('Lab link copied to clipboard.');
   await scanAt('lab link copied, confirmation in the status line');
 
+  // ── The Challenge: every folded part open, once with a finished batch and
+  // once with a run that stopped on an error. Neither program prints anything.
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge result');
+  await page.locator('#student-code').fill('def recover(oracle) -> list[int]:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge error');
+
   // ── Everything open ──────────────────────────────────────────────────────
   await openAllDisclosures(page);
-  await expect(page.locator('details[open]')).toHaveCount(13);
+  await expect(page.locator('#app details[open]')).toHaveCount(13);
   await scanAt('the finished page with all thirteen disclosures open');
   // The tab order is at its longest here — every disclosure open, every output
   // region populated — so this is the state where a missing focus indicator on

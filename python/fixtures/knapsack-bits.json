@@ -1,0 +1,565 @@
+{
+ "source": "The Merkle-Hellman values are the n = 5 example of R. C. Merkle and M. E. Hellman, IEEE Trans. Inf. Theory 24(5), 1978, p. 526, as quoted in this lab's README and scripts/knapsack-verify.ts (the paper itself could not be opened when this file was made); the public weights, the ciphertext and the transformed sum were recomputed here and agree. The three 10-bit games use private keys chosen in the ranges of the lab's key generator: k = 6 as in the game for 'pass 1', k = 2 for 'pass 2' and k = 1 for 'neither pass'. The last two are denser than a real game (density about 0.78 and 0.98) and were found by a search.",
+ "computed_with": "Python integers and fractions.Fraction (an exact-arithmetic LLL with delta = 99/100, written separately from the lab and from this kit, in the same order of steps: size reduction of row k against rows k-1 to 0, then the Lovasz test). Every unimodular transform was checked to have determinant +-1. sympy 1.14.0's LLL (a different order of steps, so other reduced rows) agrees on which pass gives the bits in all three games. The refusal texts and decisions are the rules of the game, written by hand.",
+ "n": 10,
+ "scale_bits": 6,
+ "info_limit": 8,
+ "reduce_limit": 2,
+ "max_rows": 11,
+ "delta": 0.99,
+ "merkle_hellman_1978": {
+  "private_weights": [171, 196, 457, 1191, 2410],
+  "modulus": 8443,
+  "multiplier": 2550,
+  "multiplier_inverse": 3950,
+  "public_weights": [5457, 1663, 216, 6013, 7439],
+  "bits": [0, 1, 0, 1, 1],
+  "ciphertext": 15115,
+  "transformed_sum": 3797
+ },
+ "games": [
+  {
+   "name": "pass 1",
+   "private_weights": [37, 101, 211, 467, 1009, 2003, 4057, 8147, 16349, 32719],
+   "modulus": 97453,
+   "multiplier": 31337,
+   "multiplier_inverse": 66507,
+   "bits": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "public_weights": [87486, 46541, 82756, 16429, 44261, 8279, 55497, 73132, 18192, 12290],
+   "ciphertext": 258980,
+   "sum_of_weights": 444863,
+   "basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -87486],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -46541],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -82756],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, -16429],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -44261],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -8279],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -55497],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -73132],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -18192],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -12290],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 258980]
+   ],
+   "reduced": [
+     [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0],
+     [0, 0, 0, -2, 0, 1, 0, 0, 0, 2, -1],
+     [0, 1, -2, 0, -2, -1, -1, 0, 0, 1, -1],
+     [1, -2, 0, 1, 0, 1, -1, 0, 2, 0, 1],
+     [-1, 0, -1, -1, 2, 0, 1, 1, -1, -1, 2],
+     [-1, 1, -2, 1, 0, 0, 2, 1, 1, -1, 0],
+     [0, 0, 1, 0, 2, 0, -1, -2, 1, 1, 1],
+     [2, 0, -2, -1, -1, -2, 1, 0, 0, 1, 1],
+     [-1, 1, 1, 0, -1, 1, 1, -1, 2, -2, 2],
+     [-1, 0, 1, -1, 0, -1, -1, 1, 2, -2, -1],
+     [3, 2, -1, 2, 0, 1, 0, -1, 1, 0, -1]
+   ],
+   "rows_with_the_bits": [0],
+   "complement_basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -87486],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -46541],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -82756],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, -16429],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -44261],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -8279],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -55497],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -73132],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -18192],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -12290],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 185883]
+   ],
+   "complement_reduced": [
+     [1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0],
+     [0, 0, 0, -2, 0, 1, 0, 0, 0, 2, -1],
+     [0, -2, 0, 0, 0, 0, -2, 0, 1, 0, 1],
+     [-2, 1, -2, 0, 0, -1, 1, 1, 0, -1, 0],
+     [1, 1, 0, -1, 1, 0, -1, 1, -1, 2, 1],
+     [0, 2, -1, 0, -1, -1, -1, 1, 0, 2, -1],
+     [0, 0, 1, 0, 2, 0, -1, -2, 1, 1, 1],
+     [-1, 0, 1, -1, 0, -1, -1, 1, 2, -2, -1],
+     [-2, 1, 1, -1, -1, 0, 0, -1, 1, -2, 2],
+     [1, 1, -3, -2, 1, 1, 0, -1, -1, 0, 0],
+     [2, 0, -2, -1, -1, -2, 1, 0, 0, 1, 1]
+   ],
+   "complement_rows_with_the_bits": [0],
+   "messages_with_this_ciphertext": 1
+  },
+  {
+   "name": "pass 2",
+   "private_weights": [3, 6, 15, 30, 64, 125, 256, 510, 1022, 2046],
+   "modulus": 7266,
+   "multiplier": 1933,
+   "multiplier_inverse": 421,
+   "bits": [1, 0, 1, 0, 1, 1, 1, 0, 1, 0],
+   "public_weights": [5799, 4332, 7197, 7128, 190, 1847, 760, 4920, 6440, 2214],
+   "ciphertext": 22233,
+   "sum_of_weights": 40827,
+   "basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5799],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -4332],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -7197],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, -7128],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -190],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1847],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -760],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -4920],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -6440],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -2214],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22233]
+   ],
+   "reduced": [
+     [0, 1, 0, -1, 1, 1, 1, 0, 0, 0, -1],
+     [1, -1, 1, 1, 0, 0, 0, 0, 1, 0, 1],
+     [0, 0, 0, 0, 0, 0, -2, -1, 1, 0, 0],
+     [1, 0, 0, -1, -1, 0, 0, -1, 1, 0, -1],
+     [-1, 1, 0, 0, -2, 1, 0, 0, 0, 0, 0],
+     [0, -2, 0, -1, 0, 0, 0, 0, -1, 0, -1],
+     [-1, -1, -1, 2, 0, -1, 0, 1, 0, 0, -1],
+     [0, 1, -2, 1, 0, 2, -1, 0, 0, 0, 0],
+     [0, 1, 1, 1, -1, -1, -2, 1, 0, 1, -1],
+     [0, 0, 0, 2, -1, 0, 0, -2, -1, 1, 0],
+     [-1, -1, -2, -2, 0, 0, 1, 1, 1, 2, 0]
+   ],
+   "rows_with_the_bits": [],
+   "complement_basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5799],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -4332],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -7197],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, -7128],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -190],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1847],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -760],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -4920],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -6440],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -2214],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18594]
+   ],
+   "complement_reduced": [
+     [0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+     [1, 0, 0, -1, -1, 0, 0, -1, 1, 0, -1],
+     [0, 0, 0, 0, 0, 0, -2, -1, 1, 0, 0],
+     [0, 1, 0, -1, 1, 1, 1, 0, 0, 0, -1],
+     [-1, -1, 1, 0, 0, 2, -1, 0, 0, 0, 0],
+     [-1, 1, 0, 0, -2, 1, 0, 0, 0, 0, 0],
+     [0, 0, -2, 0, 0, 2, -1, -1, 0, -1, 0],
+     [-1, -1, -1, 0, 1, 0, 1, 0, 0, -1, -2],
+     [1, 1, -1, -1, 0, 0, -2, 0, -2, 0, 0],
+     [0, 1, 0, 1, 0, 1, 1, -2, -1, 1, -1],
+     [-1, 0, 0, -1, -1, 0, -1, -1, -1, 3, 1]
+   ],
+   "complement_rows_with_the_bits": [0],
+   "messages_with_this_ciphertext": 1
+  },
+  {
+   "name": "neither pass",
+   "private_weights": [1, 4, 8, 16, 32, 64, 128, 256, 511, 1023],
+   "modulus": 2153,
+   "multiplier": 1148,
+   "multiplier_inverse": 1611,
+   "bits": [1, 1, 0, 1, 0, 1, 1, 0, 0, 1],
+   "public_weights": [1148, 286, 572, 1144, 135, 270, 540, 1080, 1012, 1019],
+   "ciphertext": 4407,
+   "sum_of_weights": 7206,
+   "basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1148],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -286],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -572],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, -1144],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -135],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -270],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -540],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -1080],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -1012],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1019],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4407]
+   ],
+   "reduced": [
+     [-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+     [0, 0, 0, 0, -2, 1, 0, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, -2, 1, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, 0, -2, 1, 0, 0, 0],
+     [1, 1, 0, 1, 0, -1, 0, 1, 0, 1, 0],
+     [0, -2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+     [0, 0, -2, 1, 0, 0, 0, 0, 0, 0, 0],
+     [0, 0, 0, 0, 1, 1, 1, 1, -2, 0, -1],
+     [1, 1, 0, 1, 0, 0, -1, 0, 0, -2, 0],
+     [0, 0, 0, 2, -1, 0, 0, -2, -1, 1, 0],
+     [-2, 0, 0, 1, 1, 0, 0, 0, 0, 1, -2]
+   ],
+   "rows_with_the_bits": [],
+   "complement_basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1148],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -286],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -572],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, -1144],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -135],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -270],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -540],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -1080],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -1012],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1019],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2799]
+   ],
+   "complement_reduced": [
+     [-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+     [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1],
+     [0, 0, 0, 0, -2, 1, 0, 0, 0, 0, 0],
+     [1, 0, -1, 1, 0, 0, 0, 1, 0, 0, -1],
+     [0, 0, 0, 0, -2, -1, 1, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, 0, -2, 1, 0, 0, 0],
+     [0, -2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+     [-1, 0, 0, 0, 0, 0, 0, 2, -1, 0, 0],
+     [1, 1, 0, 1, 0, 0, -1, 0, 0, -2, 0],
+     [0, 0, 1, 2, 0, 0, 0, -1, 0, 1, 0],
+     [-1, 0, -1, -1, 1, 0, 0, -1, 1, 0, -2]
+   ],
+   "complement_rows_with_the_bits": [],
+   "messages_with_this_ciphertext": 1
+  }
+ ],
+ "decisions": [
+  {
+   "game": 0,
+   "reduce": ["M"],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": true,
+   "title": "Message bits recovered from public data alone",
+   "detail": "Row 1 of the reduced basis for M gives these bits, and they encrypt to M = 258980. This key encrypts no other message of 10 bits to M, so these are the bits that were sent."
+  },
+  {
+   "game": 0,
+   "reduce": ["sum(a) - M"],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": true,
+   "title": "Message bits recovered from public data alone",
+   "detail": "Row 1 of the reduced basis for sum(a) - M gives these bits after every bit is flipped, and they encrypt to M = 258980. This key encrypts no other message of 10 bits to M, so these are the bits that were sent."
+  },
+  {
+   "game": 0,
+   "reduce": ["M", "sum(a) - M"],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": true,
+   "title": "Message bits recovered from public data alone",
+   "detail": "Row 1 of the reduced basis for M gives these bits, and they encrypt to M = 258980. This key encrypts no other message of 10 bits to M, so these are the bits that were sent."
+  },
+  {
+   "game": 0,
+   "reduce": [],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": false,
+   "title": "This game's basis was never reduced",
+   "detail": "Your program did not call oracle.reduce. Build basis (2.4) from the public weights and M, and reduce it. This game counts only bits that a row of the reduced basis gives, because it measures the lattice attack."
+  },
+  {
+   "game": 0,
+   "reduce": [
+    [
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87486],
+      [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 46541],
+      [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 82756],
+      [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 16429],
+      [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 44261],
+      [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 8279],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 55497],
+      [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 73132],
+      [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 18192],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12290],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 258980]
+    ]
+   ],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": false,
+   "title": "This game's basis was never reduced",
+   "detail": "No call to oracle.reduce used basis (2.4) of this game, for M or for sum(a) - M. In call 1 of oracle.reduce, row 1, number 11 is 87486, but basis (2.4) has -87486 there. This game needs exactly basis (2.4), with the same signs and the same order of rows."
+  },
+  {
+   "game": 0,
+   "reduce": [
+    [
+      [1, 0, -5],
+      [0, 1, -7],
+      [0, 0, 12]
+    ],
+    [
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87486],
+      [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 46541],
+      [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 82756],
+      [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 16429],
+      [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 44261],
+      [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 8279],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 55497],
+      [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 73132],
+      [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 18192],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12290],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 258980]
+    ]
+   ],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": false,
+   "title": "This game's basis was never reduced",
+   "detail": "No call to oracle.reduce used basis (2.4) of this game, for M or for sum(a) - M. In call 2 of oracle.reduce, row 1, number 11 is 87486, but basis (2.4) has -87486 there. This game needs exactly basis (2.4), with the same signs and the same order of rows."
+  },
+  {
+   "game": 0,
+   "reduce": [
+    [
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, -87486],
+      [0, 1, 0, 0, 0, 0, 0, 0, 0, -46541],
+      [0, 0, 1, 0, 0, 0, 0, 0, 0, -82756],
+      [0, 0, 0, 1, 0, 0, 0, 0, 0, -16429],
+      [0, 0, 0, 0, 1, 0, 0, 0, 0, -44261],
+      [0, 0, 0, 0, 0, 1, 0, 0, 0, -8279],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, -55497],
+      [0, 0, 0, 0, 0, 0, 0, 1, 0, -73132],
+      [0, 0, 0, 0, 0, 0, 0, 0, 1, -18192],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 258980]
+    ]
+   ],
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "won": false,
+   "title": "This game's basis was never reduced",
+   "detail": "No call to oracle.reduce used basis (2.4) of this game, for M or for sum(a) - M. Call 1 of oracle.reduce sent 10 rows, but basis (2.4) for 10 weights has 11. This game needs exactly basis (2.4), with the same signs and the same order of rows."
+  },
+  {
+   "game": 0,
+   "reduce": ["M"],
+   "answer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "won": false,
+   "title": "These bits do not encrypt to the ciphertext",
+   "detail": "The weights where your bits are 1 add up to 0, but the ciphertext M is 258980."
+  },
+  {
+   "game": 0,
+   "reduce": ["M", "sum(a) - M"],
+   "answer": [1, 0, 0, 1, 0, 1, 1, 0, 1, 0],
+   "won": false,
+   "title": "These bits do not encrypt to the ciphertext",
+   "detail": "The weights where your bits are 1 add up to 185883, but the ciphertext M is 258980."
+  },
+  {
+   "game": 1,
+   "reduce": ["M"],
+   "answer": [1, 0, 1, 0, 1, 1, 1, 0, 1, 0],
+   "won": false,
+   "title": "These bits did not come out of the reduced basis",
+   "detail": "They encrypt to M, but no row that oracle.reduce returned for basis (2.4) of this game gives them. A row gives bits when only one number other than 0 appears among its first 10 numbers: then 0 means bit 0, and the other number means bit 1. For the basis with sum(a) - M, flip every bit."
+  },
+  {
+   "game": 1,
+   "reduce": ["M", "sum(a) - M"],
+   "answer": [1, 0, 1, 0, 1, 1, 1, 0, 1, 0],
+   "won": true,
+   "title": "Message bits recovered from public data alone",
+   "detail": "Row 1 of the reduced basis for sum(a) - M gives these bits after every bit is flipped, and they encrypt to M = 22233. This key encrypts no other message of 10 bits to M, so these are the bits that were sent."
+  },
+  {
+   "game": 1,
+   "reduce": ["sum(a) - M"],
+   "answer": [0, 1, 0, 1, 0, 0, 0, 1, 0, 1],
+   "won": false,
+   "title": "These bits do not encrypt to the ciphertext",
+   "detail": "The weights where your bits are 1 add up to 18594, but the ciphertext M is 22233."
+  },
+  {
+   "game": 2,
+   "reduce": ["M", "sum(a) - M"],
+   "answer": [1, 1, 0, 1, 0, 1, 1, 0, 0, 1],
+   "won": false,
+   "title": "These bits did not come out of the reduced basis",
+   "detail": "They encrypt to M, but no row that oracle.reduce returned for basis (2.4) of this game gives them. A row gives bits when only one number other than 0 appears among its first 10 numbers: then 0 means bit 0, and the other number means bit 1. For the basis with sum(a) - M, flip every bit."
+  },
+  {
+   "game": 2,
+   "reduce": ["sum(a) - M"],
+   "answer": [0, 1, 0, 1, 1, 1, 1, 0, 1, 1],
+   "won": false,
+   "title": "These bits do not encrypt to the ciphertext",
+   "detail": "The weights where your bits are 1 add up to 4406, but the ciphertext M is 4407."
+  }
+ ],
+ "refused_answers": [
+  {
+   "answer": "0110100101",
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1], not text. To turn text such as \"0110100101\" into a list, write [int(c) for c in text]."
+  },
+  {
+   "answer": 7,
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]."
+  },
+  {
+   "answer": {
+    "bits": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]
+   },
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]."
+  },
+  {
+   "answer": [0, 1, 0, 1, 0, 1, 0, 1],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. Your list has 8 items."
+  },
+  {
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. Your list has 11 items."
+  },
+  {
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0, 2],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. The item at index 9 is not 0 or 1."
+  },
+  {
+   "answer": [0, 1, 1, 0, 1, 0, 0, 1, 0.5, 1],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. The item at index 8 is not 0 or 1."
+  },
+  {
+   "answer": [true, 1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. The item at index 0 is not 0 or 1."
+  },
+  {
+   "answer": [0, -1, 1, 0, 1, 0, 0, 1, 0, 1],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. The item at index 1 is not 0 or 1."
+  },
+  {
+   "answer": [0, "1", 1, 0, 1, 0, 0, 1, 0, 1],
+   "error": "recover(oracle) must return a list of 10 bits, each 0 or 1, for example [0, 1, 1, 0, 1, 0, 0, 1, 0, 1]. The item at index 1 is not 0 or 1."
+  }
+ ],
+ "refused_bases": [
+  {
+   "basis": "1 0\n0 1",
+   "error": "oracle.reduce(basis) needs a basis: a list of rows, each a list of whole numbers, for example [[1, 0, -5], [0, 1, -7], [0, 0, 12]]."
+  },
+  {
+   "basis": [1, 2, 3],
+   "error": "oracle.reduce(basis) needs a basis: a list of rows, each a list of whole numbers, for example [[1, 0, -5], [0, 1, -7], [0, 0, 12]]."
+  },
+  {
+   "basis": [
+    [1, 0],
+    5
+   ],
+   "error": "oracle.reduce(basis) needs a basis: a list of rows, each a list of whole numbers, for example [[1, 0, -5], [0, 1, -7], [0, 0, 12]]."
+  },
+  {
+   "basis": [],
+   "error": "oracle.reduce takes from 2 to 11 rows, but your basis has 0."
+  },
+  {
+   "basis": [
+     [5]
+   ],
+   "error": "oracle.reduce takes from 2 to 11 rows, but your basis has 1."
+  },
+  {
+   "basis": [
+     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+     [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+     [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   ],
+   "error": "oracle.reduce takes from 2 to 11 rows, but your basis has 12."
+  },
+  {
+   "basis": [
+     [1, 0, 0],
+     [0, 1],
+     [0, 0, 1]
+   ],
+   "error": "The basis must be square: 3 rows of 3 numbers each. Row 2 has 2 numbers."
+  },
+  {
+   "basis": [
+     [1, 0.5],
+     [0, 1]
+   ],
+   "error": "Row 1, number 2 of your basis is not a whole number."
+  },
+  {
+   "basis": [
+     [1, 0],
+     [true, 1]
+   ],
+   "error": "Row 2, number 1 of your basis is not a whole number."
+  },
+  {
+   "basis": [
+     [1, 0],
+     ["3", 1]
+   ],
+   "error": "Row 2, number 1 of your basis is not a whole number."
+  },
+  {
+   "basis": [
+     [67108864, 0],
+     [0, 1]
+   ],
+   "error": "oracle.reduce refuses this basis: the number of rows times the square of the largest number must be at most 2^53 - 1, so that the squared length of every row is exact. Your largest number is 67108864."
+  },
+  {
+   "basis": [
+     [1, 0],
+     [0, -67108864]
+   ],
+   "error": "oracle.reduce refuses this basis: the number of rows times the square of the largest number must be at most 2^53 - 1, so that the squared length of every row is exact. Your largest number is 67108864."
+  },
+  {
+   "basis": [
+     [1, 2],
+     [2, 4]
+   ],
+   "error": "oracle.reduce: the rows of your basis are not linearly independent. One row is a combination of the others, so they do not form a basis."
+  },
+  {
+   "basis": [
+     [0, 0, 0],
+     [0, 1, 0],
+     [0, 0, 1]
+   ],
+   "error": "oracle.reduce: the rows of your basis are not linearly independent. One row is a combination of the others, so they do not form a basis."
+  },
+  {
+   "basis": [
+     [1, 64, 224, -310, -45, 12, -276, 466, 347, 299],
+     [0, 1, 252, 222, 443, 33, 345, -29, 245, -141],
+     [0, 0, 1, -166, -163, -214, -343, 236, -116, -90],
+     [0, 0, 0, 1, 362, -350, -296, 159, -113, 464],
+     [0, 0, 0, 0, 1, 260, 270, -156, 2, 259],
+     [0, 0, 0, 0, 0, 1, 246, -53, -190, 369],
+     [0, 0, 0, 0, 0, 0, 1, -274, -284, 354],
+     [0, 0, 0, 0, 0, 0, 0, 1, 267, 277],
+     [0, 0, 0, 0, 0, 0, 0, 0, 1, -376],
+     [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   ],
+   "error": "oracle.reduce could not confirm this reduction in exact integer arithmetic, because some numbers grew beyond 2^53 during the work. It returns nothing."
+  }
+ ],
+ "accepted_bases": [
+  {
+   "basis": [
+     [67108863, 0],
+     [0, 1]
+   ],
+   "reduced": [
+     [0, 1],
+     [67108863, 0]
+   ]
+  },
+  {
+   "basis": [
+     [1, 1, 1],
+     [-1, 0, 2],
+     [3, 5, 6]
+   ],
+   "reduced": [
+     [0, 1, 0],
+     [1, 0, 1],
+     [-2, 0, 1]
+   ]
+  }
+ ]
+}
