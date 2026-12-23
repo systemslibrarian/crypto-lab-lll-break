@@ -139,13 +139,33 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Original LLL reduction paper.</strong> Arjen K. Lenstra, Hendrik W. Lenstra Jr. and László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261, 515-534, 1982. <a href="https://doi.org/10.1007/BF01457454" target="_blank" rel="noopener noreferrer">doi:10.1007/BF01457454</a>. Defines the reduced basis, with the Lovász condition, and the reduction algorithm that Exhibits 2 and 3 step through and that every attack in this lab runs.</li>
+      <li><strong>BKZ 2.0 and lattice security estimates.</strong> Yuanmi Chen and Phong Q. Nguyen. BKZ 2.0: Better lattice security estimates. Advances in Cryptology (ASIACRYPT), LNCS 7073, 1-20, 2011. <a href="https://doi.org/10.1007/978-3-642-25385-0_1" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-25385-0_1</a>. Describes BKZ with the pruning, recursive preprocessing and early-abort improvements that the toy BKZ of Exhibit 4 leaves out, and simulates it at block sizes of about 50 and above, far beyond this browser&#39;s beta of 2 to 8.</li>
+      <li><strong>Survey of attacks on LWE.</strong> Martin R. Albrecht, Rachel Player and Sam Scott. On the concrete hardness of Learning with Errors. Journal of Mathematical Cryptology 9(3), 169-203, 2015. <a href="https://doi.org/10.1515/jmc-2015-0016" target="_blank" rel="noopener noreferrer">doi:10.1515/jmc-2015-0016</a>. Collects the algorithms that solve LWE, including the lattice-reduction route of Exhibits 4 and 5, with resource estimates for generic and small-secret instances; the 2019 note on its ePrint version warns that these figures are not a current cost reference.</li>
       <li><strong>ML-KEM comparison standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. The standardized construction used as background for the separate ML-KEM comparison.</li>
+      <li><strong>Original trapdoor knapsack paper.</strong> Ralph C. Merkle and Martin E. Hellman. Hiding information and signatures in trapdoor knapsacks. IEEE Transactions on Information Theory 24(5), 525-530, 1978. <a href="https://doi.org/10.1109/TIT.1978.1055927" target="_blank" rel="noopener noreferrer">doi:10.1109/TIT.1978.1055927</a>. Builds the public key by disguising a superincreasing sequence with modular multiplication, the key generation, encryption and trapdoor decryption that Exhibit 6 reproduces, and warns that such trapdoor knapsacks need not be as hard as the hardest knapsacks.</li>
+      <li><strong>Polynomial-time break of basic Merkle-Hellman.</strong> Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984. <a href="https://doi.org/10.1109/TIT.1984.1056964" target="_blank" rel="noopener noreferrer">doi:10.1109/TIT.1984.1056964</a>. Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by finding usable decryption information, a different route from the message-bit attack the exhibit runs.</li>
+      <li><strong>Low-density subset-sum attack.</strong> J. C. Lagarias and A. M. Odlyzko. Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246, 1985. <a href="https://doi.org/10.1145/2455.2461" target="_blank" rel="noopener noreferrer">doi:10.1145/2455.2461</a>. Turns a subset-sum instance into a lattice whose short vector holds the message bits and looks for it with LLL; its basis (2.4) is the one Exhibit 6 reduces and the Challenge asks you to build.</li>
+      <li><strong>Improved low-density attack.</strong> Matthijs J. Coster, Antoine Joux, Brian A. LaMacchia, Andrew M. Odlyzko, Claus P. Schnorr and Jacques Stern. Improved low-density subset sum algorithms. Computational Complexity 2(2), 111-128, 1992. <a href="https://doi.org/10.1007/BF01201999" target="_blank" rel="noopener noreferrer">doi:10.1007/BF01201999</a>. Modifies the Lagarias-Odlyzko lattice and raises the density below which the message vector is almost always the shortest from 0.645 to 0.9408, a bound that assumes an oracle for shortest vectors; Exhibit 6 quotes both figures as history and runs the original basis, not this one.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-lattice/">Nonce Lattice</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lwe-hints/">LWE Hints</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">Kyber Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frodo-vault/">Frodo Vault</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
       <p class="footer-related">Related demos:

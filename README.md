@@ -42,13 +42,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-nonce-lattice](https://systemslibrarian.github.io/crypto-lab-nonce-lattice/) — lattice attack recovering ECDSA keys from biased nonces (the Hidden Number Problem).
-- [crypto-lab-lwe-hints](https://systemslibrarian.github.io/crypto-lab-lwe-hints/) — how side-channel "hints" weaken an LWE instance.
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM (Kyber), the lattice KEM whose parameters this attack pressures.
-- [crypto-lab-frodo-vault](https://systemslibrarian.github.io/crypto-lab-frodo-vault/) — FrodoKEM, plain (unstructured) LWE for comparison.
-
 ## Exhibits and Learning Goals
 
 | Exhibit | Topic | What you should be able to say afterward |
@@ -316,18 +309,38 @@ Classroom-ready materials live in [`docs/`](docs/):
 - [Worksheet](docs/worksheet.md) and [answer key](docs/answer-key.md).
 - Timed labs: [30-min](docs/lab-30-min.md), [60-min](docs/lab-60-min.md), [90-min](docs/lab-90-min.md).
 
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original LLL reduction paper.** Arjen K. Lenstra, Hendrik W. Lenstra Jr. and László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261, 515-534, 1982. [doi:10.1007/BF01457454](https://doi.org/10.1007/BF01457454). Defines the reduced basis, with the Lovász condition, and the reduction algorithm that Exhibits 2 and 3 step through and that every attack in this lab runs.
+- **BKZ 2.0 and lattice security estimates.** Yuanmi Chen and Phong Q. Nguyen. BKZ 2.0: Better lattice security estimates. Advances in Cryptology (ASIACRYPT), LNCS 7073, 1-20, 2011. [doi:10.1007/978-3-642-25385-0_1](https://doi.org/10.1007/978-3-642-25385-0_1). Describes BKZ with the pruning, recursive preprocessing and early-abort improvements that the toy BKZ of Exhibit 4 leaves out, and simulates it at block sizes of about 50 and above, far beyond this browser's beta of 2 to 8.
+- **Survey of attacks on LWE.** Martin R. Albrecht, Rachel Player and Sam Scott. On the concrete hardness of Learning with Errors. Journal of Mathematical Cryptology 9(3), 169-203, 2015. [doi:10.1515/jmc-2015-0016](https://doi.org/10.1515/jmc-2015-0016). Collects the algorithms that solve LWE, including the lattice-reduction route of Exhibits 4 and 5, with resource estimates for generic and small-secret instances; the 2019 note on its ePrint version warns that these figures are not a current cost reference.
+- **ML-KEM comparison standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The standardized construction used as background for the separate ML-KEM comparison.
+- **Original trapdoor knapsack paper.** Ralph C. Merkle and Martin E. Hellman. Hiding information and signatures in trapdoor knapsacks. IEEE Transactions on Information Theory 24(5), 525-530, 1978. [doi:10.1109/TIT.1978.1055927](https://doi.org/10.1109/TIT.1978.1055927). Builds the public key by disguising a superincreasing sequence with modular multiplication, the key generation, encryption and trapdoor decryption that Exhibit 6 reproduces, and warns that such trapdoor knapsacks need not be as hard as the hardest knapsacks.
+- **Polynomial-time break of basic Merkle-Hellman.** Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984. [doi:10.1109/TIT.1984.1056964](https://doi.org/10.1109/TIT.1984.1056964). Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by finding usable decryption information, a different route from the message-bit attack the exhibit runs.
+- **Low-density subset-sum attack.** J. C. Lagarias and A. M. Odlyzko. Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246, 1985. [doi:10.1145/2455.2461](https://doi.org/10.1145/2455.2461). Turns a subset-sum instance into a lattice whose short vector holds the message bits and looks for it with LLL; its basis (2.4) is the one Exhibit 6 reduces and the Challenge asks you to build.
+- **Improved low-density attack.** Matthijs J. Coster, Antoine Joux, Brian A. LaMacchia, Andrew M. Odlyzko, Claus P. Schnorr and Jacques Stern. Improved low-density subset sum algorithms. Computational Complexity 2(2), 111-128, 1992. [doi:10.1007/BF01201999](https://doi.org/10.1007/BF01201999). Modifies the Lagarias-Odlyzko lattice and raises the density below which the message vector is almost always the shortest from 0.645 to 0.9408, a bound that assumes an oracle for shortest vectors; Exhibit 6 quotes both figures as history and runs the original basis, not this one.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Nonce Lattice](https://systemslibrarian.github.io/crypto-lab-nonce-lattice/)
+- [LWE Hints](https://systemslibrarian.github.io/crypto-lab-lwe-hints/)
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [Frodo Vault](https://systemslibrarian.github.io/crypto-lab-frodo-vault/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+The page and these two lists share `src/reading.json` and `src/related.json`. Run `npm run reading:write` in the application directory after editing either; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
 ---
 
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-## Further reading
-
-<!-- BEGIN GENERATED FURTHER READING -->
-
-- **ML-KEM comparison standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The standardized construction used as background for the separate ML-KEM comparison.
-
-<!-- END GENERATED FURTHER READING -->
-
-The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

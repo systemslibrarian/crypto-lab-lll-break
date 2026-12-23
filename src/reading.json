@@ -1,10 +1,65 @@
 [
   {
+    "label": "Original LLL reduction paper",
+    "citation": "Arjen K. Lenstra, Hendrik W. Lenstra Jr. and László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261, 515-534, 1982.",
+    "doi": "10.1007/BF01457454",
+    "catalogId": "CL18637",
+    "checkedUtc": "2026-12-23",
+    "note": "Defines the reduced basis, with the Lovász condition, and the reduction algorithm that Exhibits 2 and 3 step through and that every attack in this lab runs."
+  },
+  {
+    "label": "BKZ 2.0 and lattice security estimates",
+    "citation": "Yuanmi Chen and Phong Q. Nguyen. BKZ 2.0: Better lattice security estimates. Advances in Cryptology (ASIACRYPT), LNCS 7073, 1-20, 2011.",
+    "doi": "10.1007/978-3-642-25385-0_1",
+    "catalogId": "CL16023",
+    "checkedUtc": "2026-12-23",
+    "note": "Describes BKZ with the pruning, recursive preprocessing and early-abort improvements that the toy BKZ of Exhibit 4 leaves out, and simulates it at block sizes of about 50 and above, far beyond this browser's beta of 2 to 8."
+  },
+  {
+    "label": "Survey of attacks on LWE",
+    "citation": "Martin R. Albrecht, Rachel Player and Sam Scott. On the concrete hardness of Learning with Errors. Journal of Mathematical Cryptology 9(3), 169-203, 2015.",
+    "doi": "10.1515/jmc-2015-0016",
+    "catalogId": "EP2015-0046",
+    "checkedUtc": "2026-12-23",
+    "note": "Collects the algorithms that solve LWE, including the lattice-reduction route of Exhibits 4 and 5, with resource estimates for generic and small-secret instances; the 2019 note on its ePrint version warns that these figures are not a current cost reference."
+  },
+  {
     "label": "ML-KEM comparison standard",
     "citation": "National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024.",
     "doi": "10.6028/NIST.FIPS.203",
     "catalogId": "CL11489",
     "checkedUtc": "2026-12-21",
     "note": "The standardized construction used as background for the separate ML-KEM comparison."
+  },
+  {
+    "label": "Original trapdoor knapsack paper",
+    "citation": "Ralph C. Merkle and Martin E. Hellman. Hiding information and signatures in trapdoor knapsacks. IEEE Transactions on Information Theory 24(5), 525-530, 1978.",
+    "doi": "10.1109/TIT.1978.1055927",
+    "catalogId": "CL19012",
+    "checkedUtc": "2026-12-23",
+    "note": "Builds the public key by disguising a superincreasing sequence with modular multiplication, the key generation, encryption and trapdoor decryption that Exhibit 6 reproduces, and warns that such trapdoor knapsacks need not be as hard as the hardest knapsacks."
+  },
+  {
+    "label": "Polynomial-time break of basic Merkle-Hellman",
+    "citation": "Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984.",
+    "doi": "10.1109/TIT.1984.1056964",
+    "catalogId": "CL19014",
+    "checkedUtc": "2026-12-23",
+    "note": "Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by finding usable decryption information, a different route from the message-bit attack the exhibit runs."
+  },
+  {
+    "label": "Low-density subset-sum attack",
+    "citation": "J. C. Lagarias and A. M. Odlyzko. Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246, 1985.",
+    "doi": "10.1145/2455.2461",
+    "catalogId": "CL19007",
+    "checkedUtc": "2026-12-23",
+    "note": "Turns a subset-sum instance into a lattice whose short vector holds the message bits and looks for it with LLL; its basis (2.4) is the one Exhibit 6 reduces and the Challenge asks you to build."
+  },
+  {
+    "label": "Improved low-density attack",
+    "citation": "Matthijs J. Coster, Antoine Joux, Brian A. LaMacchia, Andrew M. Odlyzko, Claus P. Schnorr and Jacques Stern. Improved low-density subset sum algorithms. Computational Complexity 2(2), 111-128, 1992.",
+    "doi": "10.1007/BF01201999",
+    "checkedUtc": "2026-12-23",
+    "note": "Modifies the Lagarias-Odlyzko lattice and raises the density below which the message vector is almost always the shortest from 0.645 to 0.9408, a bound that assumes an oracle for shortest vectors; Exhibit 6 quotes both figures as history and runs the original basis, not this one."
   }
 ]

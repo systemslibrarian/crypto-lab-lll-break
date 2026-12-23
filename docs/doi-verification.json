@@ -17,6 +17,128 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/203/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.203",
       "note": null
+    },
+    {
+      "catalogId": "CL18637",
+      "doi": "10.1007/BF01457454",
+      "title": "Factoring polynomials with rational coefficients",
+      "authors": [
+        "A. K. Lenstra",
+        "Hendrik W. Lenstra Jr.",
+        "László Lovász"
+      ],
+      "year": "1982",
+      "venue": "Mathematische Annalen",
+      "volume": "261",
+      "issue": "4",
+      "pages": "515-534",
+      "citation": "Arjen K. Lenstra, Hendrik W. Lenstra Jr. and László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261, 515-534, 1982.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/bf01457454"
+    },
+    {
+      "catalogId": "CL16023",
+      "doi": "10.1007/978-3-642-25385-0_1",
+      "title": "BKZ 2.0: Better Lattice Security Estimates",
+      "authors": [
+        "Yuanmi Chen",
+        "Phong Q. Nguyễn"
+      ],
+      "year": "2011",
+      "venue": "Lecture notes in computer science",
+      "volume": "7073",
+      "pages": "1-20",
+      "citation": "Yuanmi Chen and Phong Q. Nguyen. BKZ 2.0: Better lattice security estimates. Advances in Cryptology (ASIACRYPT), LNCS 7073, 1-20, 2011.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-25385-0_1"
+    },
+    {
+      "catalogId": "EP2015-0046",
+      "doi": "10.1515/jmc-2015-0016",
+      "title": "On the concrete hardness of Learning with Errors",
+      "authors": [
+        "Martin R. Albrecht",
+        "Rachel Player",
+        "Sam Scott"
+      ],
+      "year": "2015",
+      "venue": "Journal of Mathematical Cryptology",
+      "volume": "9",
+      "issue": "3",
+      "pages": "169-203",
+      "citation": "Martin R. Albrecht, Rachel Player and Sam Scott. On the concrete hardness of Learning with Errors. Journal of Mathematical Cryptology 9(3), 169-203, 2015.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1515/jmc-2015-0016"
+    },
+    {
+      "catalogId": "CL19012",
+      "doi": "10.1109/TIT.1978.1055927",
+      "title": "Hiding information and signatures in trapdoor knapsacks",
+      "authors": [
+        "Ralph C. Merkle",
+        "Martin E. Hellman"
+      ],
+      "year": "1978",
+      "venue": "IEEE Transactions on Information Theory",
+      "volume": "24",
+      "issue": "5",
+      "pages": "525-530",
+      "citation": "Ralph C. Merkle and Martin E. Hellman. Hiding information and signatures in trapdoor knapsacks. IEEE Transactions on Information Theory 24(5), 525-530, 1978.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/tit.1978.1055927"
+    },
+    {
+      "catalogId": "CL19014",
+      "doi": "10.1109/TIT.1984.1056964",
+      "title": "A polynomial-time algorithm for breaking the basic Merkle - Hellman cryptosystem",
+      "authors": [
+        "Adi Shamir"
+      ],
+      "year": "1984",
+      "venue": "IEEE Transactions on Information Theory",
+      "volume": "30",
+      "issue": "5",
+      "pages": "699-704",
+      "citation": "Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/tit.1984.1056964"
+    },
+    {
+      "catalogId": "CL19007",
+      "doi": "10.1145/2455.2461",
+      "title": "Solving low-density subset sum problems",
+      "authors": [
+        "Jeffrey C. Lagarias",
+        "Andrew M. Odlyzko"
+      ],
+      "year": "1985",
+      "venue": "Journal of the ACM",
+      "volume": "32",
+      "issue": "1",
+      "pages": "229-246",
+      "citation": "J. C. Lagarias and A. M. Odlyzko. Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246, 1985.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2455.2461"
+    },
+    {
+      "doi": "10.1007/BF01201999",
+      "title": "Improved low-density subset sum algorithms",
+      "authors": [
+        "Matthijs J. Coster",
+        "Antoine Joux",
+        "Brian A. LaMacchia",
+        "Andrew M. Odlyzko",
+        "Claus Peter Schnorr",
+        "Jacques Stern"
+      ],
+      "year": "1992",
+      "venue": "Computational Complexity",
+      "volume": "2",
+      "issue": "2",
+      "pages": "111-128",
+      "citation": "Matthijs J. Coster, Antoine Joux, Brian A. LaMacchia, Andrew M. Odlyzko, Claus P. Schnorr and Jacques Stern. Improved low-density subset sum algorithms. Computational Complexity 2(2), 111-128, 1992.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/bf01201999"
     }
   ]
 }
