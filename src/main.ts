@@ -42,6 +42,17 @@ app.innerHTML = `
   </aside>
 </header>
 <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+<nav class="exhibit-strip" aria-label="Exhibits">
+  <ol role="list">
+    <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> What Is a Lattice?</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-2"><span class="exhibit-strip-num" aria-hidden="true">02</span> Gram-Schmidt</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> LLL Step-by-Step</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> Break a Toy LWE Instance</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Parameter Explorer</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-6"><span class="exhibit-strip-num" aria-hidden="true">06</span> Knapsack Trapdoors and the Limits of Worst-Case Hardness</a></li>
+    <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</a></li>
+  </ol>
+</nav>
 <section class="exhibit" id="lab-controls" aria-labelledby="lab-controls-title">
   <h2 id="lab-controls-title">Reproducible Labs</h2>
   <p class="objective"><strong>Goal:</strong> make any run repeatable. Enter a numeric seed to make all randomness deterministic - the same seed and parameters always produce the same instance - or leave it blank for fresh crypto-random exploration. "Copy lab link" puts the whole setup in the URL so every student opens the identical lab.</p>

@@ -84,10 +84,12 @@ body {
   top: 10px;
 }
 
-#app {
+/* The content column. <main> (inside #app), the Challenge panel, Further reading, Related demos and the
+   footer all sit in it, so their left and right edges line up. */
+.page-column {
   width: min(1200px, 100%);
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px 16px 0;
 }
 
 /* Not sticky and not a landmark: the shared site header (.cl-topbar) is the only
@@ -131,6 +133,8 @@ h2 {
 
 .exhibit {
   margin-top: 18px;
+  /* A strip link or a canonical-lab jump lands the exhibit just under the sticky top bar. */
+  scroll-margin-top: 5rem;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -743,32 +747,6 @@ progress {
   font-weight: 700;
 }
 
-footer {
-  margin: 20px 0 8px;
-  text-align: center;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  color: var(--muted);
-}
-
-.scripture-footer {
-  text-align: center;
-  padding: 2rem 1rem;
-  font-size: 0.85rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  margin-top: 2rem;
-}
-
-/* The four related-demo links had no colour rule at all, so they fell through
-   to the UA default #0000EE — 2.10:1 on the dark theme's #0a0a14 canvas. Same
-   treatment as `.heuristic-note a`: page ink, bold, and the UA underline kept
-   so the link is not identified by colour alone. */
-.scripture-footer a {
-  color: var(--text);
-  font-weight: 700;
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -778,8 +756,8 @@ footer {
 }
 
 @media (max-width: 480px) {
-  #app {
-    padding: 10px;
+  .page-column {
+    padding: 10px 10px 0;
   }
 
   .controls-row {
@@ -802,7 +780,7 @@ footer {
 }
 
 @media (min-width: 1440px) {
-  #app {
+  .page-column {
     width: min(1360px, 100%);
   }
 
@@ -811,22 +789,99 @@ footer {
   }
 }
 
-#further-reading, #further-reading * { box-sizing: border-box; }
-#further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+/* ---- The exhibit strip: Exhibits 1 to 6, then the Challenge ----
+   --strip-line is the cell boundary: --line-control, this lab's control-border colour. Measured: 3.68:1 against a
+   cell (--panel), 3.15:1 against a hovered cell, and at least 3.34:1 against the page where the strip crosses the
+   cyan and red tints of the body gradient. Each cell draws its own top and left line; the list draws the right and
+   bottom edge, so every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--line-control); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
   background: var(--panel);
   color: var(--text);
-  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--line-cyan) 8%, var(--panel)); }
+/* This lab's focus colour, drawn inside the cell: the list clips anything outside it. */
+.exhibit-strip-item:focus-visible { outline: 3px solid var(--line-gold); outline-offset: -3px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--line-cyan); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--line-cyan); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* ---- The end of the page: Further reading, Related demos, then the verse, in the content column ---- */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--muted); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+/* The lab sets no page-wide link colour, and the UA blue fails on this dark panel. */
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line-control);
+  border-radius: 999px;
+  color: var(--line-cyan);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--line-cyan); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}
 
 /* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
 /* The shared stylesheet draws the callout, its link and the two badges with --accent. */
@@ -871,9 +926,8 @@ footer {
   --student-alarm-ink: var(--text);
   --student-display: var(--font-sans);
   box-sizing: border-box;
-  /* The width of an exhibit: #app is min(1200px, 100%) wide with 16px padding. */
-  width: calc(min(1200px, 100%) - 32px);
-  margin: 18px auto 0;
+  /* The width of an exhibit: the panel fills the content column (.page-column). */
+  margin: 18px 0 0;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -887,6 +941,13 @@ footer {
   font-variant-ligatures: none;
 }
 
+/* A closed disclosure shows nothing either way. Chromium still lays out the content of a closed <details>
+   (content-visibility: hidden), and the closed worked solution, about 1,300 px of code at 1280 px, then
+   measured below the verse in the page-end layout check. display: none keeps closed content out of layout. */
+#challenge details:not([open]) > :not(summary) {
+  display: none;
+}
+
 #challenge pre code {
   padding: 0;
   border: 0;
@@ -896,13 +957,6 @@ footer {
 
 @media (max-width: 480px) {
   #challenge {
-    width: calc(100% - 20px);
     padding: 10px;
-  }
-}
-
-@media (min-width: 1440px) {
-  #challenge {
-    width: calc(min(1360px, 100%) - 32px);
   }
 }
