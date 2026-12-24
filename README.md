@@ -292,7 +292,7 @@ script, not with this lab's code, and both the page tests and the kit tests repr
 ```bash
 npm install
 npm run verify          # algorithm, knapsack (24 named checks) and guardrail verification
-npm test                # kit: 12 Python tests; unit: 4 node tests, then 14 Vitest tests of the Challenge
+npm test                # kit: 19 Python tests; unit: 4 node tests, then 14 Vitest tests of the Challenge
 npm run build           # reading-list check, publish-request test, type check, production build
 npm run test:ui         # Playwright smoke tests (30) against the built app
 npm run test:a11y       # WCAG gate (2 drives) and the Challenge browser spec (14 tests), built app
