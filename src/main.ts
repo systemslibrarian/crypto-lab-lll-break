@@ -438,9 +438,9 @@ app.innerHTML = `
   </div>
 
   <div class="challenge">
-    <p><strong>6. BKZ-2 vs BKZ-6.</strong> Load the BKZ setup (seeded), run the attack at beta=6, then set beta=2 and re-run on the same seed. Compare tours, block improvements, and the norm gap.</p>
+    <p><strong>6. BKZ-2 vs BKZ-6.</strong> Load the BKZ setup (seeded) and run the attack at beta=6. Then set beta=2 and run it again on the same instance. Compare the result, the block improvements and the norm.</p>
     <button type="button" class="btn challenge-setup" data-lab="bkz-helps">Set up this challenge</button>
-    <details class="selfcheck"><summary>Reveal answer</summary><p>Because the seed is fixed, both runs attack the identical instance. BKZ-6 enumerates larger blocks, so it typically logs more block improvements and produces a shorter first vector (smaller norm gap) than BKZ-2 (which is essentially LLL). On these toy parameters both often still recover, but BKZ-6 reaches a better-reduced basis - the point real attacks exploit as dimensions grow.</p></details>
+    <details class="selfcheck"><summary>Reveal answer</summary><p>Both runs attack the same instance. With beta=2 (plain LLL) the attack fails: the vector it reports has norm about 15.4 and is not the secret. BKZ-6 improves 3 blocks and reaches the target vector, norm about 7.9, so the secret is read off exactly. On easier instances LLL already succeeds and BKZ adds nothing.</p></details>
   </div>
 </section>
 
@@ -1186,19 +1186,23 @@ function scoreFromNormGap(shortNorm: number | null, targetNorm: number): number 
 function summarizeBKZImpact(
   tours: number,
   improvements: number,
-  success: boolean,
+  latticeOk: boolean,
+  lllAlreadyExposed: boolean,
   recoverMethod: 'short-vector' | 'bruteforce' | 'none',
 ): string {
-  if (improvements === 0) {
-    return 'Why this tour mattered: BKZ made no block improvements, so the basis stayed too coarse to expose a useful secret vector.';
+  const work =
+    improvements === 0
+      ? 'BKZ found no block to improve'
+      : `BKZ improved ${improvements} block(s) over ${tours} tour(s)`;
+  if (latticeOk) {
+    return lllAlreadyExposed
+      ? `Why this tour mattered: ${work}. Plain LLL runs first, and its basis already held the target vector (-s, e, +-1). This run does not show BKZ beating LLL.`
+      : `Why this tour mattered: ${work}. Plain LLL alone did not expose (-s, e, +-1) on this instance. The BKZ basis does.`;
   }
-  if (!success) {
-    return `Why this tour mattered: BKZ improved ${improvements} block(s) over ${tours} tour(s), but not enough to isolate a target-shaped short vector.`;
+  if (recoverMethod === 'bruteforce') {
+    return `Why this tour mattered: ${work}, but the reduced basis did not expose (-s, e, +-1). The recovered vector came from exhaustive search, not from BKZ.`;
   }
-  if (recoverMethod === 'short-vector') {
-    return `Why this tour mattered: BKZ improvements compressed the basis enough to expose a short vector consistent with (-s, e, +-1).`;
-  }
-  return `Why this tour mattered: BKZ improved the basis structure, then the toy fallback recovered s from the low-noise residual pattern.`;
+  return `Why this tour mattered: ${work}, but the reduced basis did not expose (-s, e, +-1).`;
 }
 
 function fmtMatrix(m: number[][], maxRows = 6): string {
@@ -1350,7 +1354,9 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
       lweOutput.textContent +=
         n > 8
           ? '\nTeaching baseline: skipped (n too large for brute force)'
-          : '\nTeaching baseline: brute force did not recover the secret either';
+          : result.recoverMethod === 'short-vector'
+            ? '\nTeaching baseline: not run (the wrong short vector above had already passed the noise check)'
+            : '\nTeaching baseline: brute force did not recover the secret either';
     }
     if (ok) {
       const recovered = result.recovered!;
@@ -1359,10 +1365,20 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
         lweOutput.textContent += `\n  actual secret:   [${lweInstance.secret.join(', ')}]`;
       }
     }
+    // BKZ starts from an LLL-reduced basis, so a success only counts for BKZ when
+    // plain LLL alone does not already hold the secret. Run LLL once to find out.
+    let lllAlready = false;
+    if (beta > 2 && latticeOk) {
+      const lllOnly = recoverFromReducedBasis(
+        lllReduce(lattice).reducedBasis, lweInstance.A, lweInstance.b, q, n, sigma,
+      );
+      lllAlready =
+        lllOnly.latticeSuccess && lllOnly.recovered?.join(',') === lweInstance.secret.join(',');
+    }
     lweOutput.textContent += `\n${
       beta === 2
         ? 'Why this run mattered: beta=2 uses plain LLL; no toy BKZ block tour was run.'
-        : summarizeBKZImpact(reduction.tours, reduction.improvements, ok, result.recoverMethod)
+        : summarizeBKZImpact(reduction.tours, reduction.improvements, latticeOk, lllAlready, result.recoverMethod)
     }`;
     // The meter reports the NORM GAP, which is a real measurement — but its
     // label must not promise a break the byte comparison did not confirm. A
@@ -1379,7 +1395,7 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
         'warn',
       );
     } else if (ok) {
-      updateLWEMeter(gapScore, 'basis improved, but recovery leaned on toy fallback.', 'warn');
+      updateLWEMeter(gapScore, 'the recovered vector came from exhaustive search, not from the lattice.', 'warn');
     } else {
       updateLWEMeter(gapScore, 'short vector remains far from target regime.', 'bad');
     }
@@ -1980,12 +1996,12 @@ const CANONICAL_LABS: Record<string, CanonicalLab> = {
     },
   },
   'bkz-helps': {
-    seed: 2024,
+    seed: 5,
     focus: 'exhibit-4',
-    note: 'Generated at beta=6. Run the attack, then lower beta to 2 and re-run on the same seed to compare.',
+    note: 'Generated at beta=6. Run the attack, then set beta to 2 and run again on the same instance.',
     apply: () => {
-      lweN.value = '6';
-      lweQ.value = '101';
+      lweN.value = '8';
+      lweQ.value = '53';
       lweSigma.value = '2';
       lweBeta.value = '6';
       refreshLWEAria();

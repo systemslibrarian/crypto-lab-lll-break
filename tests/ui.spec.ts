@@ -77,6 +77,48 @@ test('toy LWE attack recovers by genuine reduction, not the baseline', async ({ 
   await expect(out).toContainText(/no toy BKZ block tour was run/i);
 });
 
+test('a BKZ run that improved nothing is not credited with the recovery', async ({ page }) => {
+  // Seed 1234 on the page's own defaults: plain LLL already holds the target
+  // vector, BKZ-4 improves no block, and the page used to say the basis "stayed
+  // too coarse to expose a useful secret vector" under an exact recovery.
+  await page.locator('#lab-seed').fill('1234');
+  await page.getByRole('button', { name: 'Apply seed' }).click();
+  await page.locator('#lwe-beta').fill('4');
+  await page.getByRole('button', { name: 'Generate LWE Instance' }).click();
+  await page.getByRole('button', { name: 'Run LLL/BKZ Attack' }).click();
+  const out = page.locator('#lwe-output');
+  await expect(out).toContainText('improvements: 0');
+  await expect(out).toContainText('Lattice attack result: SUCCESS');
+  await expect(out).toContainText('EXACT MATCH');
+  await expect(out).toContainText('does not show BKZ beating LLL');
+  await expect(out).not.toContainText('too coarse');
+});
+
+test('the BKZ preset fails with plain LLL and succeeds with BKZ-6 on one instance', async ({ page }) => {
+  await page.locator('#lab-preset').selectOption('bkz-helps');
+  const out = page.locator('#lwe-output');
+  await expect(out).toContainText('Embedding lattice (21x21)');
+  // The transcript is appended to, so each run is read after its own heading.
+  const lastRun = async () => ((await out.textContent()) ?? '').split('\n\nRunning ').pop() ?? '';
+
+  await page.getByRole('button', { name: 'Run LLL/BKZ Attack' }).click();
+  await expect(out).toContainText('toy unprojected BKZ-6', { timeout: 30_000 });
+  const bkz = await lastRun();
+  expect(bkz).toContain('improvements: 3');
+  expect(bkz).toContain('Norm: 7.8740');
+  expect(bkz).toContain('Lattice attack result: SUCCESS');
+  expect(bkz).toContain('EXACT MATCH');
+  expect(bkz).toContain('Plain LLL alone did not expose (-s, e, +-1) on this instance.');
+
+  await page.locator('#lwe-beta').fill('2');
+  await page.getByRole('button', { name: 'Run LLL/BKZ Attack' }).click();
+  await expect(out).toContainText('LLL (beta=2 convention)', { timeout: 30_000 });
+  const lll = await lastRun();
+  expect(lll).toContain('Norm: 15.4');
+  expect(lll).toContain('Lattice attack result: FAILED');
+  expect(lll).not.toContain('Lattice attack result: SUCCESS');
+});
+
 test('moving sliders after Generate does not desync n/q/sigma (bug-1 guard)', async ({
   page,
 }) => {
@@ -147,6 +189,7 @@ test('SUCCESS is never printed over a vector that is not the secret', async ({ p
   // vector" above a recovered vector unrelated to the secret. Challenge 5 walks
   // learners straight into this regime and promises a FAILED verdict.
   const out = page.locator('#lwe-output');
+  let wrongVectors = 0;
 
   for (const sigma of ['5', '7', '9', '10']) {
     await page.locator('#lab-seed').fill('1234');
@@ -170,8 +213,16 @@ test('SUCCESS is never printed over a vector that is not the secret', async ({ p
       expect(text, `sigma ${sigma}: non-secret vector reported as SUCCESS`).not.toContain(
         'Lattice attack result: SUCCESS',
       );
+      // Exhaustive search only starts when no short vector passed the noise
+      // check, so here it never ran and the page must not report its result.
+      expect(text, `sigma ${sigma}: brute force reported although it never ran`).not.toContain(
+        'brute force did not recover',
+      );
+      expect(text).toContain('Teaching baseline: not run');
+      wrongVectors += 1;
     }
   }
+  expect(wrongVectors, 'no sigma produced a wrong short vector').toBeGreaterThan(0);
 });
 
 

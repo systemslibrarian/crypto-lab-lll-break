@@ -294,7 +294,7 @@ npm install
 npm run verify          # algorithm, knapsack (24 named checks) and guardrail verification
 npm test                # kit: 19 Python tests; unit: 4 node tests, then 14 Vitest tests of the Challenge
 npm run build           # reading-list check, publish-request test, type check, production build
-npm run test:ui         # Playwright smoke tests (30) against the built app
+npm run test:ui         # Playwright smoke tests (32) against the built app
 npm run test:a11y       # WCAG gate (2 drives) and the Challenge browser spec (14 tests), built app
 npm run test:mutations  # the knapsack exhibit's own 19 deliberate mistakes
 npm run test:challenge-mutations   # 55 deliberate mistakes in the Challenge rules, each caught by a named test

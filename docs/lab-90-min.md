@@ -45,6 +45,8 @@ Goal: see `beta` change the *outcome*, not just the runtime.
 1. In Exhibit 4 set a regime that is borderline at `beta = 2`. A good starting
    point: `n = 6`, `q = 71`, `sigma = 4-6`. (Larger `sigma` lengthens `e` and
    widens the norm gap, making the attack harder so `beta` has room to matter.)
+   For a pinned case use seed 5, `n = 8`, `q = 53`, `sigma = 2`: `beta = 2` fails
+   and `beta = 6` succeeds.
 2. With `beta = 2`, **Generate** then **Run** the attack. Record:
    - Tours and improvements,
    - Tour log and any block improvements (`[start..end] ||b0|| X -> Y`),
