@@ -1199,10 +1199,11 @@ function summarizeBKZImpact(
       ? `Why this tour mattered: ${work}. Plain LLL runs first, and its basis already held the target vector (-s, e, +-1). This run does not show BKZ beating LLL.`
       : `Why this tour mattered: ${work}. Plain LLL alone did not expose (-s, e, +-1) on this instance. The BKZ basis does.`;
   }
+  const link = improvements === 0 ? 'and' : 'but';
   if (recoverMethod === 'bruteforce') {
-    return `Why this tour mattered: ${work}, but the reduced basis did not expose (-s, e, +-1). The recovered vector came from exhaustive search, not from BKZ.`;
+    return `Why this tour mattered: ${work}, ${link} the reduced basis did not expose (-s, e, +-1). The recovered vector came from exhaustive search, not from BKZ.`;
   }
-  return `Why this tour mattered: ${work}, but the reduced basis did not expose (-s, e, +-1).`;
+  return `Why this tour mattered: ${work}, ${link} the reduced basis did not expose (-s, e, +-1).`;
 }
 
 function fmtMatrix(m: number[][], maxRows = 6): string {
@@ -1348,7 +1349,9 @@ byId<HTMLButtonElement>('lwe-attack').addEventListener('click', () => {
         '\n     vectors exist that have nothing to do with the secret.';
     }
     if (result.recoverMethod === 'bruteforce' && result.recovered) {
-      lweOutput.textContent += '\nTeaching baseline: brute force found the secret (exhaustive search over the tiny toy secret space)';
+      lweOutput.textContent += exact
+        ? '\nTeaching baseline: brute force found the secret (exhaustive search over the tiny toy secret space)'
+        : '\nTeaching baseline: brute force found a vector that passes the noise check, but it is not the secret';
       lweOutput.textContent += '\n  -> do NOT count baseline recovery as a lattice break';
     } else if (!latticeOk) {
       lweOutput.textContent +=
