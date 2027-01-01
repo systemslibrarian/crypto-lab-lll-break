@@ -242,7 +242,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // The whole page is one `innerHTML` assignment followed by ~40 `byId()`
   // lookups that throw on a miss, so a navigation that resolves proves nothing.
   await expect(page.locator('main#main-content')).toBeVisible();
-  await expect(page.locator('section.exhibit')).toHaveCount(8);
+  // Reproducible Labs, Exhibits 1-7 and Challenges.
+  await expect(page.locator('section.exhibit')).toHaveCount(9);
 
   // The reduced-motion block's one job here, asserted rather than assumed: the
   // six `.exhibit` sections must not be stranded at `rise`'s `opacity: 0`.

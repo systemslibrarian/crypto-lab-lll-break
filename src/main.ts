@@ -448,7 +448,7 @@ app.innerHTML = `
 
   <div id="sh-verdict" class="panel sh-verdict" hidden>
     <p class="sh-headline" id="sh-headline"></p>
-    <ul class="sh-checks" id="sh-checks" role="list"></ul>
+    <ul class="sh-checks" id="sh-checks" role="list" hidden></ul>
     <p class="heuristic-note" id="sh-negative" hidden></p>
   </div>
   <pre id="sh-output" class="panel mono" tabindex="0" role="region" aria-label="Shamir attack transcript"></pre>
@@ -1981,6 +1981,7 @@ function shClearVerdict(): void {
   shVerdict.hidden = true;
   shHeadline.textContent = '';
   shChecks.replaceChildren();
+  shChecks.hidden = true;
   shNegative.hidden = true;
   shNegative.textContent = '';
   shOutput.textContent = '';
@@ -2086,7 +2087,9 @@ shRun.addEventListener('click', () => {
 
   shVerdictFor = { curves: shCurves.value, abortAt: shAbort.value };
   shVerdict.hidden = false;
+  // An empty list is hidden: aborted and refused runs have no checks to show.
   shChecks.replaceChildren();
+  shChecks.hidden = true;
   shNegative.hidden = true;
   shCLo.textContent = loText;
 
@@ -2214,6 +2217,7 @@ shRun.addEventListener('click', () => {
     ),
     shCheckItem('own-ciphertext', ownOk, `this key's ciphertext ${key.ciphertext} decrypts to the sent bits ${key.sentBits.join('')}`),
   );
+  shChecks.hidden = false;
 
   if (!allPass) {
     shHeadline.textContent = 'TRAPDOOR CHECK FAILED - the pair is not reported as a break.';
