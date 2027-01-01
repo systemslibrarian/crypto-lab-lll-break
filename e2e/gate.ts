@@ -767,7 +767,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   const scanAt = (s: string): Promise<void> => scan(page, `${theme} / ${s}`);
 
   await expectHiddenActuallyHides(page);
-  await scanAt('first paint: Exhibit 4 empty, its collapse button locked, 12 disclosures shut');
+  await scanAt('first paint: Exhibit 4 empty, its collapse button locked, every disclosure shut');
 
   // ── Both skip links, focused ─────────────────────────────────────────────
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
