@@ -1,9 +1,10 @@
 /**
  * E-K-09 mutation gate for the Merkle-Hellman / Lagarias-Odlyzko exhibit.
  *
- * Fifteen load-bearing edits to `src/knapsack.ts` and four to `src/main.ts`. For
- * every one the run proves six things, and restores the source in a
- * `finally`-style path whether or not the mutation was caught:
+ * Fifteen load-bearing edits to `src/knapsack.ts`, nine to `src/shamir.ts`
+ * (Exhibit 7, Shamir's attack) and nine to `src/main.ts`. For every one the run
+ * proves six things, and restores the source in a `finally`-style path whether
+ * or not the mutation was caught:
  *
  *   1. the UNMODIFIED baseline passes the named owning check,
  *   2. the patch produces a NON-EMPTY source diff,
@@ -33,6 +34,7 @@ import { join } from 'node:path';
 
 const KNAPSACK = 'src/knapsack.ts';
 const MAIN = 'src/main.ts';
+const SHAMIR = 'src/shamir.ts';
 const CHECKS = 'scripts/knapsack-verify.ts';
 const UI_SPEC = 'tests/ui.spec.ts';
 
@@ -158,6 +160,121 @@ const mutations = [
     replacement: '    { pass: 2, passTarget: target, complement: true },',
     check: 'Algorithm SV step (4) recovers a fixture that needs the complement pass',
     kind: 'pure',
+  },
+  // ---- Exhibit 7: Shamir's attack (src/shamir.ts) ----
+  {
+    name: "Shamir's Part 1 halves every upper window",
+    file: SHAMIR,
+    anchor: '  const above = A.map((_, idx) => 2 ** (n - (idx + 1)));',
+    replacement: '  const above = A.map((_, idx) => 2 ** (n - idx));',
+    check: "Shamir's accumulation-point counts match the independent count for every l",
+    kind: 'pure',
+  },
+  {
+    name: "Shamir's Part 2 drops the sum-below-M condition",
+    file: SHAMIR,
+    anchor: '    if (cmp(sumBound, hi) < 0) hi = sumBound;',
+    replacement: '    if (false && cmp(sumBound, hi) < 0) hi = sumBound;',
+    check: "Shamir's attack returns the smallest trapdoor pair the independent brute force finds",
+    kind: 'pure',
+  },
+  {
+    name: "Shamir's Part 2 turns a negative-slope upper bound into a lower bound",
+    file: SHAMIR,
+    anchor: '        if (cmp(bound, hi) < 0) hi = bound;',
+    replacement: '        if (cmp(bound, lo) > 0) lo = bound;',
+    check: "Shamir's attack returns the smallest trapdoor pair the independent brute force finds",
+    kind: 'pure',
+  },
+  {
+    name: 'the simplest-fraction search accepts the closed upper end',
+    file: SHAMIR,
+    anchor: '  if (hi === null || next * hi.den < hi.num) return { num: next, den: 1n };',
+    replacement: '  if (hi === null || next * hi.den <= hi.num) return { num: next, den: 1n };',
+    check: 'the simplest fraction in an open interval has the least denominator',
+    kind: 'pure',
+  },
+  {
+    name: "Shamir's abort rule at k accumulation points is ignored",
+    file: SHAMIR,
+    anchor: '  if (count >= abortAt) {',
+    replacement: '  if (false && count >= abortAt) {',
+    check: "Shamir's attack aborts at k accumulation points and reports no trapdoor",
+    kind: 'pure',
+  },
+  {
+    name: "Shamir's Part 1 scan budget is not enforced",
+    file: SHAMIR,
+    anchor: '  if (a1 > BigInt(SCAN_LIMIT)) {',
+    replacement: '  if (false && a1 > BigInt(SCAN_LIMIT)) {',
+    check: "Shamir's attack refuses an a_1 above the Part 1 scan budget",
+    kind: 'pure',
+  },
+  {
+    name: 'the every-message check compares a decryption with itself',
+    file: SHAMIR,
+    anchor: '      if (got[i] !== ((mask >> i) & 1)) {',
+    replacement: '      if (got[i] !== got[i]) {',
+    check: 'a pair that fails one message is caught by the every-message check',
+    kind: 'pure',
+  },
+  {
+    name: 'trapdoor-pair decryption uses a strict inequality',
+    file: SHAMIR,
+    anchor: '    if (residue >= weights[i]) {',
+    replacement: '    if (residue > weights[i]) {',
+    check: 'the recovered trapdoor decrypts every message and is not the designer pair',
+    kind: 'pure',
+  },
+  {
+    name: "the exact window check drops the lower side of Shamir's window",
+    file: SHAMIR,
+    anchor: '  const below = 1n << BigInt(n - 1); // j > -a_i / 2^(n-1)',
+    replacement: '  const below = 1n << BigInt(2 * n); // j > -a_i / 2^(n-1)',
+    check: "the designer's own accumulation point passes every window",
+    kind: 'pure',
+  },
+  // ---- Exhibit 7 wiring (src/main.ts), owned by browser tests ----
+  {
+    name: "a new Exhibit 6 key no longer retires Exhibit 7's verdict",
+    file: MAIN,
+    anchor: '  mhStatus.textContent = reason;\n  shExhibit6Changed();\n}',
+    replacement: '  mhStatus.textContent = reason;\n}',
+    check: "changing Exhibit 6's key retires Exhibit 7's verdict",
+    kind: 'ui',
+  },
+  {
+    name: "the designer comparison always says 'not the designer's key'",
+    file: MAIN,
+    anchor:
+      '  const sameAsDesigner =\n    trap.multiplier === key.designer.multiplier && trap.modulus === key.designer.modulus;',
+    replacement: '  const sameAsDesigner = key.designer.modulus < 0n;',
+    check: "Shamir succeeds on the key where Lagarias-Odlyzko failed, and says when it found the designer's pair",
+    kind: 'ui',
+  },
+  {
+    name: 'changing l no longer retires the Shamir verdict',
+    file: MAIN,
+    anchor: "shCurves.addEventListener('change', () => shControlsChanged(`Curves changed to l = ${shCurves.value}.`));",
+    replacement: "shCurves.addEventListener('change', () => undefined);",
+    check: 'changing l retires the Shamir verdict, and re-selecting the same l does not',
+    kind: 'ui',
+  },
+  {
+    name: 'the negative claim is hidden in its own fixture',
+    file: MAIN,
+    anchor: "    shHeadline.textContent = \"DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY\";\n    shNegative.hidden = false;",
+    replacement: "    shHeadline.textContent = \"DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY\";\n    shNegative.hidden = true;",
+    check: "Shamir's trapdoor for the 1978 paper key decrypts everything and is not the designer's key",
+    kind: 'ui',
+  },
+  {
+    name: "the own-ciphertext check compares against the reversed message",
+    file: MAIN,
+    anchor: "  const ownOk = own.consistent && own.bits.join('') === key.sentBits.join('');",
+    replacement: "  const ownOk = own.consistent && own.bits.join('') === key.sentBits.slice().reverse().join('');",
+    check: "Shamir's trapdoor for the 1978 paper key decrypts everything and is not the designer's key",
+    kind: 'ui',
   },
   {
     name: 'changing the message no longer retires the displayed result',
@@ -341,7 +458,7 @@ if (selected.length === 0) {
   process.exit(2);
 }
 
-for (const file of [KNAPSACK, MAIN, CHECKS, UI_SPEC]) {
+for (const file of [KNAPSACK, SHAMIR, MAIN, CHECKS, UI_SPEC]) {
   if (run('git', ['status', '--porcelain', '--', file]).output.trim()) {
     throw new Error(
       `${file} has an existing working-tree change. Preserve or deliberately restore it before ` +

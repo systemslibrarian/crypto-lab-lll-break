@@ -6,7 +6,8 @@ import { defineConfig } from '@playwright/test';
  * passes here is exactly what ships to GitHub Pages. Run `npm run build` first
  * (CI does). Single Chromium project; the spec drives both themes itself.
  */
-const PORT = 4372;
+// LAB_PORT lets a shared machine move the preview off this default; CI never sets it.
+const PORT = Number(process.env.LAB_PORT ?? 4372);
 const BASE = '/crypto-lab-lll-break/';
 
 export default defineConfig({

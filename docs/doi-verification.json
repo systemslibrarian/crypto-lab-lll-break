@@ -100,8 +100,32 @@
       "issue": "5",
       "pages": "699-704",
       "citation": "Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984.",
-      "checkedUtc": "2026-12-23",
-      "metadataSource": "https://api.openalex.org/works/doi:10.1109/tit.1984.1056964"
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/tit.1984.1056964",
+      "readFrom": "Master Catalog copy CL19014 (IEEE Xplore PDF of the journal version); Sections II-IV read in full for Exhibit 7",
+      "conferenceVersion": {
+        "doi": "10.1109/SFCS.1982.5",
+        "venue": "23rd Annual Symposium on Foundations of Computer Science (FOCS 1982)",
+        "pages": "145-152",
+        "metadataSource": "https://api.openalex.org/works/doi:10.1109/sfcs.1982.5",
+        "note": "Cited for history only; the lab follows the 1984 journal version."
+      }
+    },
+    {
+      "doi": "10.1287/moor.8.4.538",
+      "title": "Integer Programming with a Fixed Number of Variables",
+      "authors": [
+        "Hendrik W. Lenstra Jr."
+      ],
+      "year": "1983",
+      "venue": "Mathematics of Operations Research",
+      "volume": "8",
+      "issue": "4",
+      "pages": "538-548",
+      "citation": "H. W. Lenstra Jr. Integer programming with a fixed number of variables. Mathematics of Operations Research 8(4), 538-548, 1983.",
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1287/moor.8.4.538",
+      "note": "Not in the Master Catalog (searched by title). Cited as the component Exhibit 7 replaces; Shamir cites its 1981 Amsterdam report form as [4]."
     },
     {
       "catalogId": "CL19007",

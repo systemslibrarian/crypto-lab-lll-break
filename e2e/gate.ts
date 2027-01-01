@@ -307,6 +307,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
     'Mode: crypto-random (not reproducible). Enter a seed for repeatable runs.'
   );
 
+  // ── Exhibit 7: ships with no key and its Run button disabled ──────────
+  await expect(page.locator('#sh-run')).toBeDisabled();
+  await expect(page.locator('#sh-use-ex6')).toBeDisabled();
+  await expect(page.locator('#sh-output')).toBeEmpty();
+
   // ── Exhibit 6: ships entirely empty, and BOTH downstream controls are ──
   // DISABLED. Nothing about a knapsack exists until Generate is pressed.
   await expect(page.locator('#mh-n')).toHaveValue('8');
@@ -318,8 +323,9 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#mh-decrypt')).toBeDisabled();
   await expect(page.locator('#mh-attack')).toBeDisabled();
 
-  // Thirteen disclosures, all shut. (`#app`: the Challenge panel below the exhibits has its own.)
-  await expect(page.locator('#app details')).toHaveCount(13);
+  // Fifteen disclosures, all shut: thirteen, plus Exhibit 7's raw data and its self-check.
+  // (`#app`: the Challenge panel below the exhibits has its own.)
+  await expect(page.locator('#app details')).toHaveCount(15);
   await expect(page.locator('details[open]')).toHaveCount(0);
 
   await settle(page);
@@ -1074,6 +1080,30 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#mh-output')).toContainText('Algorithm SV requires 1 <= M < sum(a_i)');
   await scanAt('Exhibit 6 refuses the all-one Algorithm SV endpoint after exact trapdoor decryption');
 
+  // ── Exhibit 7: Shamir's attack on the key ───────────────────────────────
+  // Three states nothing else renders: the recovered-trapdoor verdict with its
+  // check list and the visible negative claim, Shamir's abort, and a refusal.
+  await page.click('#sh-use-ex6');
+  await page.locator('#sh-curves').selectOption('5');
+  await page.click('#sh-run');
+  await expect(page.locator('#sh-headline')).not.toBeEmpty();
+  await page.click('#sh-use-paper');
+  await page.click('#sh-run');
+  await expect(page.locator('#sh-headline')).toHaveText("DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY");
+  await expect(page.locator('#sh-negative')).toBeVisible();
+  await scanAt("Exhibit 7 trapdoor pair recovered from the 1978 paper's key, negative claim shown");
+
+  await page.locator('#sh-curves').selectOption('2');
+  await page.locator('#sh-abort').selectOption('100');
+  await page.click('#sh-run');
+  await expect(page.locator('#sh-headline')).toContainText('ABORTED');
+  await scanAt("Exhibit 7 Shamir's abort at k accumulation points");
+
+  await page.locator('#sh-curves').selectOption('6');
+  await page.click('#sh-run');
+  await expect(page.locator('#sh-headline')).toHaveText('REFUSED - no trapdoor was searched for.');
+  await scanAt('Exhibit 7 refusal: more curves than weights');
+
   // ── The canonical labs, which re-drive several exhibits at once ──────────
   for (const lab of [
     'swap-cascade',
@@ -1114,8 +1144,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Everything open ──────────────────────────────────────────────────────
   await openAllDisclosures(page);
-  await expect(page.locator('#app details[open]')).toHaveCount(13);
-  await scanAt('the finished page with all thirteen disclosures open');
+  await expect(page.locator('#app details[open]')).toHaveCount(15);
+  await scanAt('the finished page with all fifteen disclosures open');
   // The tab order is at its longest here — every disclosure open, every output
   // region populated — so this is the state where a missing focus indicator on
   // a scroll region is reachable.

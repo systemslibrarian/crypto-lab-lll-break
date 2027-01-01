@@ -9,6 +9,7 @@ import {
   density,
   encryptBits,
   enumerateSolutions,
+  firstNonSuperincreasingIndex,
   generateKeyPair,
   lagariasOdlyzkoBasis,
   plaintextVectorInLattice,
@@ -18,6 +19,13 @@ import {
   type MerkleHellmanKeyPair,
   type PublicKnapsackInstance,
 } from './knapsack';
+import {
+  decryptEveryMessage,
+  decryptWithTrapdoorPair,
+  shamirAttack,
+  type PublicKeyOnly,
+  type ShamirResult,
+} from './shamir';
 import { getSeed, randomIntInclusive, setSeed } from './rng';
 import { mountLllBreakChallenge } from './student-challenge';
 
@@ -50,7 +58,8 @@ app.innerHTML = `
     <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> Break a Toy LWE Instance</a></li>
     <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Parameter Explorer</a></li>
     <li><a class="exhibit-strip-item" href="#exhibit-6"><span class="exhibit-strip-num" aria-hidden="true">06</span> Knapsack Trapdoors and the Limits of Worst-Case Hardness</a></li>
-    <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-7"><span class="exhibit-strip-num" aria-hidden="true">07</span> Shamir's Attack on the Key</a></li>
+    <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">08</span> Challenge</a></li>
   </ol>
 </nav>
 <section class="exhibit" id="lab-controls" aria-labelledby="lab-controls-title">
@@ -345,7 +354,7 @@ app.innerHTML = `
     What runs below recovers <strong>message bits</strong> from one ciphertext in selected toy low-density instances.
     It learns no original or equivalent decryption pair, and it is <strong>not</strong>
     <a href="https://dept.math.lsa.umich.edu/~lagarias/doc/1218attack.pdf" target="_blank" rel="noopener noreferrer">Shamir's attack</a>,
-    which seeks a usable pair that need not equal the encrypter's original trapdoor.
+    which seeks a usable pair that need not equal the encrypter's original trapdoor; <a href="#exhibit-7">Exhibit 7</a> runs that one.
     Failure to recover here is <strong>not</strong> a security result, and nothing in this exhibit bears on ML-KEM/Kyber,
     on any production parameter set, or on worst-case lattice hardness.
   </p>
@@ -400,6 +409,74 @@ app.innerHTML = `
   <details class="selfcheck">
     <summary>Can you answer this now?</summary>
     <p>Q: Subset sum is NP-complete. Why did that never make Merkle-Hellman secure? A: NP-completeness is a statement about the <em>hardest</em> instances of a problem, and a cryptosystem is a <em>distribution</em> of instances. Merkle-Hellman does not sample hard knapsacks - it samples <span class="mono">a_i = w&middot;a'_i mod m</span> for a superincreasing <span class="mono">a'</span>, which is a vanishingly small, highly structured subclass. Merkle and Hellman wrote this themselves on page 525: the knapsack problem "is only difficult from a worst case point of view", and their trapdoor knapsacks "form a proper subset of all possible knapsacks, and their solutions are therefore not necessarily as difficult as for the hardest knapsacks. It is the hardest knapsacks with which NP theory is concerned." The lattice attack never touches the worst case; it exploits the structure the trapdoor had to leave behind.</p>
+  </details>
+</section>
+
+<section class="exhibit" id="exhibit-7" aria-labelledby="exhibit-7-title">
+  <h2 id="exhibit-7-title">Exhibit 7 - Shamir's Attack: A Trapdoor from the Public Key</h2>
+  <p class="objective"><strong>Goal:</strong> recover <em>a</em> trapdoor for a basic Merkle-Hellman public key from the key alone, before any message is sent, then decrypt every message with it - and see why it need not be the designer's trapdoor.</p>
+  <div class="primer">
+    <p class="primer-lead"><strong>In plain words.</strong> Exhibit 6 attacked one ciphertext. Adi Shamir (1982) attacked the key. The receiver reads a message by multiplying it by a secret number W modulo a secret M, which turns the public weights back into an easy superincreasing list. Shamir's observation: the designer's pair is not the only one that does this. Any pair (W, M) that turns the public weights into a superincreasing list whose total is below M works just as well, and such a pair can be computed from the public weights. Find one, and every message ever sent under that key can be read, each in a few steps.</p>
+    <p class="primer-lead"><strong>How it finds one.</strong> Divide by M and think about the single number V = W/M. For each public weight the value V&middot;a_i mod 1 is a sawtooth. A working V has to sit just to the right of a tooth of <em>every</em> sawtooth at once, so the teeth of the first few sawtooths must bunch together there. Part 1 finds those bunching places (accumulation points). Part 2 looks inside each one, where every sawtooth is a straight line, solves the conditions "superincreasing, total below 1" for V exactly, and takes the simplest fraction W/M that satisfies them.</p>
+  </div>
+  <p class="heuristic-note" id="sh-threat"><strong>Threat model.</strong> The attacker holds the public weights and nothing else: no ciphertext, no modulus, no multiplier, no private sequence. The target is the basic single-iteration scheme of Exhibit 6, with the weights in their published order. Shamir's paper also handles a permuted order with extra work and leaves multi-iteration Merkle-Hellman open; neither is run here. <strong>Historical and broken. Do not use this for anything</strong>, and nothing here bears on ML-KEM/Kyber or any lattice standard.</p>
+  <p class="heuristic-note" id="sh-substitution"><strong>One substitution, stated plainly.</strong> Shamir finds the accumulation points with Lenstra's integer programming algorithm in fixed dimension, and that is the step that makes his attack run in polynomial time. This page does <strong>not</strong> run Lenstra's algorithm. It checks every p from 0 to a_1 - 1 against the same window conditions, exactly. That scan grows exponentially with the size of a_1, so it works only because these keys are toys, and the page refuses any a_1 above 2^24. Part 2 is the paper's own: linear pieces, exact inequalities, and the smallest fraction W/M inside each piece. The time this page takes says nothing about the cost of the real attack.</p>
+
+  <div class="controls-row">
+    <button id="sh-use-ex6" type="button" class="btn" disabled>Use Exhibit 6's key</button>
+    <button id="sh-use-paper" type="button" class="btn">Load the 1978 paper's n=5 key</button>
+  </div>
+  <div class="controls-row">
+    <label>Curves l
+      <select id="sh-curves">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5" selected>5</option>
+        <option value="6">6</option>
+      </select>
+    </label>
+    <label>Abort at k points
+      <select id="sh-abort">
+        <option value="100" selected>100 (Shamir's example)</option>
+        <option value="1000">1000</option>
+      </select>
+    </label>
+    <button id="sh-run" type="button" class="btn" disabled>Run Shamir's Attack (public key only)</button>
+  </div>
+  <p class="mono" id="sh-status" role="status" aria-live="polite">No key loaded. Generate a key in Exhibit 6 and press "Use Exhibit 6's key", or load the 1978 paper's key.</p>
+
+  <div id="sh-verdict" class="panel sh-verdict" hidden>
+    <p class="sh-headline" id="sh-headline"></p>
+    <ul class="sh-checks" id="sh-checks" role="list"></ul>
+    <p class="heuristic-note" id="sh-negative" hidden></p>
+  </div>
+  <pre id="sh-output" class="panel mono" tabindex="0" role="region" aria-label="Shamir attack transcript"></pre>
+
+  <div class="sh-contrast-wrap" tabindex="0" role="region" aria-label="Shamir and Lagarias-Odlyzko compared">
+    <table class="sh-contrast" id="sh-contrast">
+      <caption>Two attacks on the same key: what each one needs and what it gives</caption>
+      <thead>
+        <tr><th scope="col">Question</th><th scope="col">Shamir (this exhibit)</th><th scope="col">Lagarias-Odlyzko (Exhibit 6)</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">What it attacks</th><td>The public key, once</td><td>One ciphertext at a time</td></tr>
+        <tr><th scope="row">What it gives</th><td>A trapdoor pair (W*, M*) that decrypts every message</td><td>The bits of that one message</td></tr>
+        <tr><th scope="row">Work for each further message</th><td>One multiplication mod M* and a greedy pass</td><td>A new lattice reduction</td></tr>
+        <tr><th scope="row">Density</th><td>Not needed: the analysis covers each fixed ratio of modulus size to n, at a cost that grows with that ratio</td><td>Its guarantees are for low density only: below 0.645 assuming a shortest-vector oracle, and far lower for LLL itself</td></tr>
+        <tr><th scope="row">On this key, just now</th><td id="sh-c-shamir">Not run yet</td><td id="sh-c-lo">Not run yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details class="model-note" id="sh-raw">
+    <summary>Raw data of the last run (JSON)</summary>
+    <pre id="sh-raw-json" class="panel mono" tabindex="0" role="region" aria-label="Shamir attack raw data, JSON"></pre>
+  </details>
+
+  <details class="selfcheck">
+    <summary>Can you answer this now?</summary>
+    <p>Q: On the 1978 paper's key the attack returns (W*, M*) = (611, 653), not Merkle and Hellman's own (3950, 8443). Did it fail? A: No. A trapdoor pair only has to make W*&middot;a_i mod M* superincreasing with a total below M*; then W*&middot;c mod M* is exactly the sum of the chosen transformed weights, and the greedy pass reads the bits off. The designer's pair is one such pair among several, and Shamir's algorithm looks for the one with the smallest M. Every one of the 32 messages decrypts with (611, 653). What the designer kept secret was never what protected the messages.</p>
   </details>
 </section>
 
@@ -1594,6 +1671,7 @@ function mhRetire(reason: string): void {
   mhDecrypt.disabled = true;
   mhAttack.disabled = true;
   mhStatus.textContent = reason;
+  shExhibit6Changed();
 }
 
 function mhReadBits(n: number): number[] | null {
@@ -1705,6 +1783,7 @@ mhGenerate.addEventListener('click', () => {
 
   mhDecrypt.disabled = false;
   mhAttack.disabled = false;
+  shExhibit6Changed();
   mhStatus.textContent =
     `Key generated: n=${n}, k=${scaleBits} bits, density ${d.toFixed(4)}` +
     (activeSeed === null ? ' (crypto-random).' : ` (seeded ${activeSeed}).`) +
@@ -1838,7 +1917,7 @@ mhAttack.addEventListener('click', () => {
     '  brute-force-disguised-as-an-attack mistake Exhibit 4 already guards against.',
     '',
     "What was NOT recovered: the original w, m and superincreasing a', or any equivalent decryption pair.",
-    "Shamir's different attack seeks usable decryption information; it is not implemented here.",
+    "Shamir's different attack seeks usable decryption information from the public key; Exhibit 7 runs it.",
   );
 
   mhOutput.textContent = lines.join('\n');
@@ -1851,6 +1930,328 @@ mhAttack.addEventListener('click', () => {
 });
 
 updateSliderAria(mhScale, 'private weight scale k in bits');
+
+// ---- Exhibit 7: Shamir's attack on the PUBLIC KEY of Exhibit 6's scheme ----
+//
+// `shamirAttack` is handed a frozen object holding exactly { publicWeights }: no ciphertext,
+// no modulus, no multiplier, no private sequence. Everything it is compared against -- the
+// designer's pair, the sent message, Lagarias-Odlyzko on the same ciphertext -- is computed
+// HERE, after it returns.
+const shUseEx6 = byId<HTMLButtonElement>('sh-use-ex6');
+const shUsePaper = byId<HTMLButtonElement>('sh-use-paper');
+const shCurves = byId<HTMLSelectElement>('sh-curves');
+const shAbort = byId<HTMLSelectElement>('sh-abort');
+const shRun = byId<HTMLButtonElement>('sh-run');
+const shStatus = byId<HTMLParagraphElement>('sh-status');
+const shVerdict = byId<HTMLDivElement>('sh-verdict');
+const shHeadline = byId<HTMLParagraphElement>('sh-headline');
+const shChecks = byId<HTMLUListElement>('sh-checks');
+const shNegative = byId<HTMLParagraphElement>('sh-negative');
+const shOutput = byId<HTMLPreElement>('sh-output');
+const shCShamir = byId<HTMLTableCellElement>('sh-c-shamir');
+const shCLo = byId<HTMLTableCellElement>('sh-c-lo');
+const shRawJson = byId<HTMLPreElement>('sh-raw-json');
+
+interface ShKey {
+  readonly source: 'exhibit-6' | 'paper';
+  readonly label: string;
+  readonly publicWeights: readonly bigint[];
+  /** The designer's trapdoor pair in Shamir's notation: W_0 = U_0^-1 mod M_0, M_0. */
+  readonly designer: { readonly multiplier: bigint; readonly modulus: bigint };
+  readonly ciphertext: bigint;
+  readonly sentBits: readonly number[];
+}
+
+/** Merkle and Hellman 1978, p. 526, as printed. */
+const SH_PAPER_KEY: ShKey = {
+  source: 'paper',
+  label: 'the 1978 paper\'s n=5 example',
+  publicWeights: [5457n, 1663n, 216n, 6013n, 7439n],
+  designer: { multiplier: 3950n, modulus: 8443n },
+  ciphertext: 15115n,
+  sentBits: [0, 1, 0, 1, 1],
+};
+
+let shKey: ShKey | null = null;
+/** The l and k the displayed verdict was computed with, or null when none is displayed. */
+let shVerdictFor: { curves: string; abortAt: string } | null = null;
+
+function shClearVerdict(): void {
+  shVerdictFor = null;
+  shVerdict.hidden = true;
+  shHeadline.textContent = '';
+  shChecks.replaceChildren();
+  shNegative.hidden = true;
+  shNegative.textContent = '';
+  shOutput.textContent = '';
+  shRawJson.textContent = '';
+  shCShamir.textContent = 'Not run yet';
+  shCLo.textContent = 'Not run yet';
+}
+
+/** Exhibit 6 regenerated or retired its key: a verdict about the old key must go too. */
+function shExhibit6Changed(): void {
+  shUseEx6.disabled = mhInstance === null;
+  if (shKey?.source !== 'exhibit-6') return;
+  shKey = null;
+  shClearVerdict();
+  shRun.disabled = true;
+  shStatus.textContent =
+    "Exhibit 6's key changed. The Exhibit 7 key and verdict were retired. Press \"Use Exhibit 6's key\" again.";
+}
+
+function shLoad(key: ShKey, note: string): void {
+  shKey = key;
+  shClearVerdict();
+  shRun.disabled = false;
+  shStatus.textContent = `Loaded ${key.label}: n = ${key.publicWeights.length}, a_1 = ${key.publicWeights[0]}. ${note}`;
+}
+
+shUseEx6.addEventListener('click', () => {
+  if (!mhInstance) return;
+  const { keyPair, target, bits, n, scaleBits } = mhInstance;
+  shLoad(
+    {
+      source: 'exhibit-6',
+      label: `Exhibit 6's key (n=${n}, k=${scaleBits})`,
+      publicWeights: keyPair.publicWeights,
+      designer: { multiplier: keyPair.privateKey.multiplierInverse, modulus: keyPair.privateKey.modulus },
+      ciphertext: target,
+      sentBits: bits,
+    },
+    'Press Run.',
+  );
+});
+
+shUsePaper.addEventListener('click', () => {
+  shCurves.value = '4';
+  shAbort.value = '1000';
+  shLoad(
+    SH_PAPER_KEY,
+    'Set l = 4 and k = 1000: with only five weights every l leaves more than 100 accumulation points, and Shamir notes that changing k and l controls how often the algorithm gives up. Press Run.',
+  );
+});
+
+function shControlsChanged(what: string): void {
+  // Re-selecting the value the verdict was computed with is not a change.
+  if (shVerdictFor === null) return;
+  if (shVerdictFor.curves === shCurves.value && shVerdictFor.abortAt === shAbort.value) return;
+  shClearVerdict();
+  shStatus.textContent = `${what} Previous Shamir verdict retired. Press Run.`;
+}
+shCurves.addEventListener('change', () => shControlsChanged(`Curves changed to l = ${shCurves.value}.`));
+shAbort.addEventListener('change', () => shControlsChanged(`Abort threshold changed to k = ${shAbort.value}.`));
+
+function shCheckItem(name: string, ok: boolean, text: string): HTMLLIElement {
+  const li = document.createElement('li');
+  li.dataset.check = name;
+  li.dataset.enforced = ok ? 'true' : 'false';
+  li.textContent = `${ok ? 'PASS' : 'FAIL'} - ${text}`;
+  return li;
+}
+
+const fraction = (f: { num: bigint; den: bigint }): string => `${f.num}/${f.den}`;
+
+shRun.addEventListener('click', () => {
+  if (!shKey) return;
+  const key = shKey;
+  const n = key.publicWeights.length;
+  const curves = Number(shCurves.value);
+  const abortAt = Number(shAbort.value);
+
+  // Everything the attacker gets.
+  const publicOnly: PublicKeyOnly = Object.freeze({ publicWeights: key.publicWeights });
+  const result: ShamirResult = shamirAttack(publicOnly, { curves, abortAt });
+
+  // Lagarias-Odlyzko on this key's one ciphertext, for the comparison row.
+  const lo = attackPublicOnly(
+    Object.freeze({ publicWeights: key.publicWeights, target: key.ciphertext, delta: MH_DELTA }),
+  );
+  const loText =
+    lo.outcome === 'recovered'
+      ? lo.bits?.join('') === key.sentBits.join('')
+        ? 'Recovered the sent bits of this one ciphertext'
+        : 'Found a different message with the same ciphertext'
+      : lo.outcome === 'no-candidate'
+        ? 'No verified candidate for this ciphertext'
+        : `Refused: ${lo.refusal}`;
+
+  const lines: string[] = [
+    "SHAMIR'S ATTACK -- the attacker holds only the public weights. No ciphertext, no w, no m.",
+    `  key: ${key.label}; n = ${n}; a_1 = ${key.publicWeights[0]}`,
+    `  public weights: [${key.publicWeights.join(', ')}]`,
+    `  density d = n / log2(max a_i) = ${density(key.publicWeights).toFixed(4)}`,
+    '',
+  ];
+
+  shVerdictFor = { curves: shCurves.value, abortAt: shAbort.value };
+  shVerdict.hidden = false;
+  shChecks.replaceChildren();
+  shNegative.hidden = true;
+  shCLo.textContent = loText;
+
+  const raw: Record<string, unknown> = {
+    source: key.source,
+    publicWeights: key.publicWeights.map(String),
+    curves,
+    abortAt,
+    outcome: result.outcome,
+    scanned: result.scanned,
+    depthCounts: result.depthCounts,
+    accumulationPointCount: result.accumulationPointCount,
+    accumulationPoints: result.accumulationPoints.slice(0, 20).map((pt) => ({
+      p: pt.p.toString(),
+      offsets: pt.offsets.map(String),
+    })),
+    subintervalsExamined: result.subintervalsExamined,
+    feasibleSubintervals: result.feasibleSubintervals,
+    refusal: result.refusal,
+    ciphertext: key.ciphertext.toString(),
+    sentBits: key.sentBits.join(''),
+    lagariasOdlyzko: { outcome: lo.outcome, bits: lo.bits?.join('') ?? null },
+  };
+
+  if (result.outcome === 'refused') {
+    lines.push(`  REFUSED: ${result.refusal}`);
+    shHeadline.textContent = 'REFUSED - no trapdoor was searched for.';
+    shCShamir.textContent = 'Refused on this page (see the transcript)';
+    shStatus.textContent = `Shamir's attack refused: ${result.refusal}`;
+    shOutput.textContent = lines.join('\n');
+    shRawJson.textContent = JSON.stringify(raw, null, 2);
+    return;
+  }
+
+  lines.push(
+    "PART 1 - accumulation points. Lenstra's integer programming is REPLACED here by a scan of every p in [0, a_1).",
+    '  window for curve i:  -a_i / 2^(n-1)  <  p*a_i - q_i*a_1  <  a_1 / 2^(n-i)',
+    `  values of p scanned: ${result.scanned}`,
+    '  how many p survive the windows of curves 2..l:',
+    ...result.depthCounts.map(
+      (count, index) => `    l = ${index + 2}: ${count}${index + 2 === curves ? '   <- the l chosen for this run' : ''}`,
+    ),
+    `  with l = ${curves}: ${result.accumulationPointCount} accumulation points; the abort threshold is k = ${abortAt}.`,
+    '  (p = 0 always passes, with every j = 0. The paper starts at p = 1; this scan keeps p = 0 so it covers every V.)',
+  );
+
+  if (result.outcome === 'aborted') {
+    lines.push(
+      '',
+      `  ABORTED: ${result.accumulationPointCount} >= k = ${abortAt}. Part 2 is not run, and no trapdoor is reported.`,
+      '  Shamir aborts here on purpose: too many points means too much Part 2 work, and he notes that',
+      '  changing k and l controls the share of keys the algorithm fails on. Add a curve or raise k.',
+      '  An abort is not a security result.',
+    );
+    shHeadline.textContent = `ABORTED - ${result.accumulationPointCount} accumulation points, at or over k = ${abortAt}. No trapdoor reported.`;
+    shCShamir.textContent = `Aborted at ${result.accumulationPointCount} accumulation points (k = ${abortAt})`;
+    shStatus.textContent = `Shamir's attack aborted: ${result.accumulationPointCount} accumulation points with l = ${curves}. Add a curve or raise k. That is not a security result.`;
+    shOutput.textContent = lines.join('\n');
+    shRawJson.textContent = JSON.stringify(raw, null, 2);
+    return;
+  }
+
+  const shown = result.accumulationPoints.slice(0, 6);
+  lines.push(
+    '  first accumulation points (p, then j_i = p*a_i - q_i*a_1 for i = 2..l):',
+    ...shown.map((pt) => `    p = ${pt.p}   j = [${pt.offsets.join(', ')}]`),
+    result.accumulationPoints.length > shown.length
+      ? `    ... and ${result.accumulationPoints.length - shown.length} more`
+      : '',
+    '',
+    'PART 2 - inside each [p/a_1, (p+1)/a_1) every sawtooth is a line V*a_i - r_i between its breaks.',
+    `  linear pieces examined: ${result.subintervalsExamined}`,
+    `  pieces where "superincreasing, positive, total below 1" has a solution: ${result.feasibleSubintervals}`,
+  );
+
+  if (result.outcome === 'no-trapdoor' || result.trapdoor === null) {
+    lines.push('', '  No piece admits a trapdoor pair, so no trapdoor is reported.');
+    shHeadline.textContent = 'NO TRAPDOOR FOUND - no linear piece admits a trapdoor pair.';
+    shCShamir.textContent = 'No trapdoor pair found';
+    shStatus.textContent = "Shamir's attack found no trapdoor pair for this key.";
+    shOutput.textContent = lines.join('\n');
+    shRawJson.textContent = JSON.stringify(raw, null, 2);
+    return;
+  }
+
+  const trap = result.trapdoor;
+  // The checks below are recomputed here from the public weights and the pair, with the
+  // Merkle-Hellman (1) checker of Exhibit 6 -- not read back from the search's own result.
+  const transformed = key.publicWeights.map((a) => (trap.multiplier * a) % trap.modulus);
+  const superincreasing = transformed.every((t) => t > 0n) && firstNonSuperincreasingIndex(transformed) === -1;
+  const total = sumOf(transformed);
+  const belowModulus = total < trap.modulus;
+  const every = decryptEveryMessage(key.publicWeights, { ...trap, weights: transformed });
+  const own = decryptWithTrapdoorPair({ ...trap, weights: transformed }, key.ciphertext);
+  const ownOk = own.consistent && own.bits.join('') === key.sentBits.join('');
+  const sameAsDesigner =
+    trap.multiplier === key.designer.multiplier && trap.modulus === key.designer.modulus;
+  const allPass = superincreasing && belowModulus && every.correct === every.tested && ownOk;
+
+  lines.push(
+    `  smallest W/M found: W* = ${trap.multiplier}, M* = ${trap.modulus}`,
+    `  from the piece (${fraction(trap.interval.lo)}, ${fraction(trap.interval.hi)}) in the interval of p = ${trap.accumulationPoint}`,
+    '',
+    'RECOVERED TRAPDOOR PAIR',
+    `  W* * a_i mod M* = [${transformed.join(', ')}]`,
+    `  superincreasing: ${superincreasing};  sum = ${total} < M* = ${trap.modulus}: ${belowModulus}`,
+    '',
+    "DESIGNER'S PAIR (shown because this is a lesson; the attack never saw it)",
+    `  W_0 = w^-1 mod m = ${key.designer.multiplier},  M_0 = m = ${key.designer.modulus}`,
+    `  recovered pair equals the designer's: ${sameAsDesigner}`,
+    '',
+    'DECRYPTION WITH THE RECOVERED PAIR',
+    `  this key's ciphertext c = ${key.ciphertext}:  W* * c mod M* = ${own.transformed}, greedy pass -> ${own.bits.join('')}`,
+    `  sent bits: ${key.sentBits.join('')}  -> match: ${ownOk}`,
+    `  every one of the 2^${n} = ${every.tested} messages, encrypted with the PUBLIC weights and decrypted with (W*, M*): ${every.correct} correct`,
+  );
+
+  shChecks.append(
+    shCheckItem('superincreasing', superincreasing, `W*·a_i mod M* is superincreasing: [${transformed.join(', ')}]`),
+    shCheckItem('below-modulus', belowModulus, `their sum ${total} is below M* = ${trap.modulus}`),
+    shCheckItem(
+      'every-message',
+      every.correct === every.tested,
+      `all ${every.tested} possible messages decrypt correctly (${every.correct} of ${every.tested})`,
+    ),
+    shCheckItem('own-ciphertext', ownOk, `this key's ciphertext ${key.ciphertext} decrypts to the sent bits ${key.sentBits.join('')}`),
+  );
+
+  if (!allPass) {
+    shHeadline.textContent = 'TRAPDOOR CHECK FAILED - the pair is not reported as a break.';
+    shCShamir.textContent = 'The recovered pair failed a check';
+    shStatus.textContent = "Shamir's attack returned a pair that failed a check; it is not reported as a break.";
+  } else if (sameAsDesigner) {
+    shHeadline.textContent = "DECRYPTS EVERY MESSAGE - and here it IS the designer's pair";
+    shNegative.hidden = false;
+    shNegative.textContent =
+      `On this key the smallest trapdoor pair happens to be the designer's own (W_0, M_0) = (${key.designer.multiplier}, ${key.designer.modulus}). ` +
+      'That is a property of this key, not of the attack: Shamir looks for the smallest pair, and it is usually a different one.';
+    shCShamir.textContent = `Decrypted ${every.correct} of ${every.tested} messages with one recovered pair`;
+    shStatus.textContent = `Trapdoor pair (${trap.multiplier}, ${trap.modulus}) decrypts all ${every.tested} messages. Here it is the designer's own pair.`;
+  } else {
+    shHeadline.textContent = "DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY";
+    shNegative.hidden = false;
+    shNegative.textContent =
+      `What keeping the designer's pair secret did not buy: (W_0, M_0) = (${key.designer.multiplier}, ${key.designer.modulus}) was never found ` +
+      `and the attacker still does not know it, yet a different pair, (${trap.multiplier}, ${trap.modulus}), computed from the public key alone, ` +
+      `reads all ${every.tested} messages. In the basic scheme the secrecy of the messages never rested on that particular pair.`;
+    shCShamir.textContent = `Decrypted ${every.correct} of ${every.tested} messages with one recovered pair`;
+    shStatus.textContent = `Trapdoor pair (${trap.multiplier}, ${trap.modulus}) decrypts all ${every.tested} messages, and it is not the designer's (${key.designer.multiplier}, ${key.designer.modulus}).`;
+  }
+
+  raw.trapdoor = {
+    multiplier: trap.multiplier.toString(),
+    modulus: trap.modulus.toString(),
+    weights: transformed.map(String),
+    accumulationPoint: trap.accumulationPoint.toString(),
+    interval: { lo: fraction(trap.interval.lo), hi: fraction(trap.interval.hi) },
+  };
+  raw.designer = { multiplier: key.designer.multiplier.toString(), modulus: key.designer.modulus.toString() };
+  raw.sameAsDesigner = sameAsDesigner;
+  raw.everyMessage = { tested: every.tested, correct: every.correct };
+  raw.decryptedBits = own.bits.join('');
+  shOutput.textContent = lines.join('\n');
+  shRawJson.textContent = JSON.stringify(raw, null, 2);
+});
 
 // ---- Reproducible labs: seeding, shareable links, canonical labs ----
 const labSeed = byId<HTMLInputElement>('lab-seed');

@@ -1,338 +1,338 @@
 {
-  "recordedAt": "2026-12-22T13:46:11.638Z",
+  "recordedAt": "2027-01-01T21:10:36.205Z",
   "testFile": "src/challenge/knapsack-bits.test.ts",
   "sourceSha256": "a1b27415a9aa4efc153215dcce4b060f2f81d24339da8e99a082a728f684193a",
-  "baselineArtifactSha256": "70241b216198446875dd72ef962b70efddfcfcd0aa77ad26b20c02cd52657f88",
-  "restoredArtifactSha256": "70241b216198446875dd72ef962b70efddfcfcd0aa77ad26b20c02cd52657f88",
+  "baselineArtifactSha256": "124e4c2b112687c7fff9e4576eb87f01c01dd29ff34153b75460d7276d08be60",
+  "restoredArtifactSha256": "124e4c2b112687c7fff9e4576eb87f01c01dd29ff34153b75460d7276d08be60",
   "mutations": [
     {
       "name": "any bits encrypt to M",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "bc0d399629c48b749fe1fae7e9fc70ef1d9cc5f9b86c073974cf746371683c80",
+      "artifactSha256": "cb1a46d02607696ad8b8404841ca2076110a53c490dc967aeae2be907ead965c",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "any reduced basis counts, not only basis (2.4) of this game",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "93df642825bebee0e99a452a706f4f4102f4c009ebdcb362bd1508260bb7b003",
+      "artifactSha256": "aa88ed3250cbf34f7fe975a0199d2a70aa6df5be5bd5ebe6894663da97311dcf",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "the bits of the sum(a) - M basis are not flipped",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "a79d447ad531784052e0db4fd9205c1989170f9a0568a32d05188f74d2100b04",
+      "artifactSha256": "e65682d6a038cd7c27d7512f46a3fdd494229a49d25d6f2e7964dc26f51ef3fe",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "any row is read as bits, not only rows of 0 and one value",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "4b18517b4aa6124d2873ca386d716542b8de29d546d969065d7e46ef8181f702",
+      "artifactSha256": "e2d114fb8f4da6d65d77df1d3f1636af4a2b5beb3816f36819b9e8177a5e8575",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "encryption is dropped from the win",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "68a88a343949192c2830f2d76e7ab56c66017a946d6b2000d41cdec8f20e1978",
+      "artifactSha256": "c80d1d8d8e81812cd75300f58e3e7f598ad13ef2f751bd6839d06d2e8923327e",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "the reduced basis is dropped from the win",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "0d8ad262da744ee488032308ba69ee5ae52f6bc162f77455addcb8800040dae5",
+      "artifactSha256": "4c4a2db8134c34a1ed8ff026e82b93e89329d0e4a5b7225d5ebd47df146f0026",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "every game counts as reduced",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "74eb7586713258d4044c6f173c99e563db2e27041c289b86286931b586fa244a",
+      "artifactSha256": "a2bee23f1310c73a1d630df401f32753096ed972698699693e20d94438625059",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "the target of pass 2 is sum(a) + M",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "9a2070d62f78c125c5fe09c68d806342d301bf7492f9c557b638fcc8f8bfb9f5",
+      "artifactSha256": "aaa7712ad3f899860d49ffbab322052f6bf7c0f1320b7477711d947260a31e02",
       "failedTest": "reproduces the published Merkle-Hellman example and the exact LLL fixture"
     },
     {
       "name": "the judge swaps what was sent and what came back",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "4ef4c8b4b6948cd450f99f117ad73e96840a642c033be70008eed39322c7e083",
+      "artifactSha256": "2dcebd35f96fc37cdbe3e7168b41addc758e0856e677ccacfadde3d380ebdea1",
       "failedTest": "gives every decision in the fixture the expected result, title and explanation"
     },
     {
       "name": "only the basis for M counts, not the one for sum(a) - M",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "f686b69c8858da85c8dedb4a6ab54d12dee4ae5eea9ea6282cfc420c55aa79fa",
+      "artifactSha256": "ebda0b0124417320998c6475085108aaf3520d669c300e0950bdd34528188248",
       "failedTest": "needs bits that encrypt to M and that come out of a reduced basis of this game, each on its own"
     },
     {
       "name": "the last row with the bits is named, not the first",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "6f32954c8db087b77c3a40c5e0c2f43706286a189cd2329652575cb80fa9dd31",
+      "artifactSha256": "d4d79e2af100d6d41cda6567ebb30404d2e55ef8f9bc82d1462e40110c373d16",
       "failedTest": "gives every decision in the fixture the expected result, title and explanation"
     },
     {
       "name": "another title for a basis that was never reduced",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "75ae3274d62568ab085065d9eed29be382e2805eacbc9f3c40bd8be7105d6683",
+      "artifactSha256": "ab0c3a8c4c8e0074be605acfa7f2a49cabf1139f8334c405a8bed8bc0080d946",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "wrong bits read out of no row are explained as a missing row",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "7e76b4c89cb9d1bbc4e8cd0a54952cd61b1fa312197e0ccb7ddbce1a8c9567b1",
+      "artifactSha256": "a1dbb651551293087bbdc58fb024710c49881f95e96bc3725658d41cbc0d9d0c",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "the first difference counts rows and numbers from 0",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "f5bca8318f300b1ac4784a0ce70761a0241183fb67cba49687db13e443f93f6b",
+      "artifactSha256": "38d3a24e86f788d8e7f2f889f5471cfef6f245ec05d81c0be1b8d0826a2c6cd1",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "a basis with too few rows is compared row by row",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "e6d6931d29ef8952d825f3114230fae21fce1b6c2045261a306fb3d3df58afd0",
+      "artifactSha256": "5ed8bf6a7345cd50d22b0c97688d09179ccd2dcee78e2ccde8ad981a5737cc44",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "a small example tried first is compared with basis (2.4)",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "edef6f9d4f0992e2929d83a0b9070a90ec022979668575a155a6b7029340bf6b",
+      "artifactSha256": "173de3a9703a7cf0fbf0660e4c02eb4dd2fef5c5c90dbfd216696dda45f6466f",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "the winning row is counted from 0",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "59a5b63e423d0f20c4adc9eea99837774852f2dfc117ae78f3bb68049a276929",
+      "artifactSha256": "2d3f5fa1071df68cbad911e29398a35d3b1e81cb26b839645c1d95156567b0f2",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "the sum of the returned bits is the ciphertext",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "6df3b16e36ca11ca1176e64ed2973f240cc4b1471205f10b40d372c6adbbce51",
+      "artifactSha256": "7e6ea177fdd0d8b90a339818c7785b1571a881e8bbfd19b80000070398fd4225",
       "failedTest": "names the first thing that went wrong in plain words"
     },
     {
       "name": "text is not named as text",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "2a4de9b12a8849e53b96679308034a29b17120a350a8386e2a48a65a362442a0",
+      "artifactSha256": "09b1a3b03f46be379fbd8c2f63f6a9a595af8223be57c090a539b47adf8bf07e",
       "failedTest": "refuses answers of the wrong shape with the words in the fixture"
     },
     {
       "name": "a longer list is accepted",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "4fbe228d2f79f91995f1b7dd78d39cae736977035f1bc7d5b99b5888692febb2",
+      "artifactSha256": "009799b2385345c748b38476a265bdc3a13197f274ca4005f72e604122dda552",
       "failedTest": "refuses answers of the wrong shape with the words in the fixture"
     },
     {
       "name": "any number counts as a bit",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "026c60dcfcf9f63219c17d2f02cec539b71de8a8033c2c2880b5a12897f2c735",
+      "artifactSha256": "da58f57650aedb74b691901af4f896fb2992e7715fb0f21c505b2083ae62b43c",
       "failedTest": "refuses answers of the wrong shape with the words in the fixture"
     },
     {
       "name": "minus zero stays minus zero",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "b84e43353cd1530583cc252478cd150b0127b96d56c93c82a1c2a8c4d2b22fcb",
+      "artifactSha256": "6dcc6e5b32b8044cb6ea89d6b8c5206761fde5f4562684245bcfb6ec4c929498",
       "failedTest": "refuses answers of the wrong shape with the words in the fixture"
     },
     {
       "name": "a basis that is not a list of rows gets other words",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "f350efab011b36dc5d9c503450854ab4e51b6d2d06c710df7f594489cbcfed65",
+      "artifactSha256": "c0ec08dcaf6de4aed810c2103ac6b6967308641be8bbec66ff7366b2db062f78",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "a basis of one row is accepted",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "dbdef56a8a78f27f32460bf92a60a1c92be1a8fbff46f898bd27fef19e762f15",
+      "artifactSha256": "3edccb6229e2c05369e77363d19b7fb42a12ac52fbad92101bb5cbfd22ce3557",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "the screen does not see negative numbers",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "b00f3bf6c8a1fb8ba3ddab9b19a396764baf8f2ed665da4301b8e260559b34be",
+      "artifactSha256": "f0e21cf9275c21fbcb5fd1f9225aa9aa16967192a5c08887d2664cd8d4bf7103",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "minus zero in a basis stays minus zero",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "dd2b31f24975dac41cda68d5841e561c7bd89ba3ef92de7e7ea27769120dd03d",
+      "artifactSha256": "501c08a9a1314b9796ee4550b9ffa83cadaa39ca8bccca8a82f22a0330f66fc1",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "a reduction that does not finish gets the words of the reducer",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "079c87e643de859b88a8e7b3fea98f7e8f1fa1512838073622aa3cfcf91a61ea",
+      "artifactSha256": "7afb081e38a32f63b9a6c3888469adb9ccdf65927b65abf9e9d69f106f70de3e",
       "failedTest": "explains a reduction that does not finish"
     },
     {
       "name": "a basis may have 12 rows",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "3890deee6520d9c1127ba4d67c1f47048c7e5100c37fdc23fe3735d6322a2e93",
+      "artifactSha256": "5d71b810f8e33905e68f1d6b9244ee5ba7cc3e09308b33542cccb357aebe73a6",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "a short row is not refused",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "fa12b3de6745219d9a65523dfb043be363f40bc9479075d32a5b8c09820829d8",
+      "artifactSha256": "a62101d2d1347b865164bdcb9cc7990a9969290386123d7119e2aee86126c42b",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "fractions are accepted",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "594c7221f2f5b4d883c6512390e650ca7aaab30562b21b89cf26bd1038839a04",
+      "artifactSha256": "3d8e3049b8b6c031ce56367fcf71c8b254cf2dff85e121366f5c6df0d3b16a9a",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "the screen forgets the number of rows",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "f0d050d624797fff27bc74327464f63587f00c308d13a59e8083a6466188014e",
+      "artifactSha256": "31d606dab0f24efa57a36fd97b42d952bc34233795f6d9887f1030748096e08c",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "the screen allows 2^54",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "a3b620bbabe5840937b80af1547754281ec66fc7299a7628f625ad8ab4018bd8",
+      "artifactSha256": "dd8a79fda0a236f2de06a2662528ad99693810c87b72e17f17c30aeca3483b95",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "dependent rows get the words of the reducer",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "8122d1fe4a1aebb290884931f2ec67f240778f5b958ddbd32eab7cc90ed7e9c3",
+      "artifactSha256": "b2af7619769b53fe0ed07a2dbd0ac2b261479786b6b8712374ab49783a8303b4",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "the exact check of the reduction is skipped",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "c3c6a1f9b2eb2dfb8498af809737eaf920d869aff051c72fca3d35aaab3992b0",
+      "artifactSha256": "8e42080ab56751d282caf66c15bddd958585c9b6c003cc78861a8fa25884ac5c",
       "failedTest": "checks every basis before it reduces it, with the words in the fixture"
     },
     {
       "name": "oracle.reduce uses the default delta 0.75",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "6be02f05416f3be19104217d06f4b8792d18ed96da71132e5e59bee6005b02e9",
+      "artifactSha256": "be439dfae1f0827079398cfc50b46733ac6f0dd8dd47215c77660bd68166f178",
       "failedTest": "reproduces the published Merkle-Hellman example and the exact LLL fixture"
     },
     {
       "name": "a ninth info() call is allowed",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "4cff018141c030a5da396e0e5b5c1d2c550278f55af006b50ef996ba7d1b1c08",
+      "artifactSha256": "7d9a776338e73f27d52fca03c15efa2fb1227a73cdea2458cece0fe74d67f1a8",
       "failedTest": "stops the game on an argument to info(), too many calls or a call after an error"
     },
     {
       "name": "a third reduce call is allowed",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "d680b45bf7f5623e6736af55cb441444ca046ad91552c3e5bc5e2bba6fea7bae",
+      "artifactSha256": "66869296e73ab393811043870df458b53d1507862d0d87e3e1a896bd01f0e299",
       "failedTest": "stops the game on an argument to info(), too many calls or a call after an error"
     },
     {
       "name": "the allowed calls do not all fit into one game",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "64bf63fd7d9770314162dabeb5770a8945a11d41c9a3c6827c1bafb691329705",
+      "artifactSha256": "02166155af50224c9c540c24d727460c60f86576ff81142c7d0d2461ef5a370c",
       "failedTest": "stops the game on an argument to info(), too many calls or a call after an error"
     },
     {
       "name": "info() accepts an argument",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "038d45508345623a1ed5a52c121f8080acc0d5e64b842114f2a5c933b0becf02",
+      "artifactSha256": "a3d255dd101217d9b9572042da4089c7b70b23a2280bef3a3cc9311c357fb4b3",
       "failedTest": "stops the game on an argument to info(), too many calls or a call after an error"
     },
     {
       "name": "info(None) counts as no argument",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "b2cbfe8e386add6fef2b732b5bd90e80c28ceda8e73ba6365bb02dae5baa59c0",
+      "artifactSha256": "be77af05a02546f6257b16dfa58cc81fdc52706ef1815218920a1d35dedc7dbd",
       "failedTest": "stops the game on an argument to info(), too many calls or a call after an error"
     },
     {
       "name": "more free info() calls than the card says",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "6a379df0e5ffc7179f5ea8511bd3a7b4c9c21b1fad4e26e874af1c1ac925e6c5",
+      "artifactSha256": "a6cc71acd389e35c45625e23c5e82046eb4b8ac096642f5fa184830af506ff79",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "more reduce calls than the card says",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "9eb0d5ff6b4569aae2f147879bc8809a0a888356f2d777f69fc314d71aef2685",
+      "artifactSha256": "e77968029a3be1f900b3fc0635e5b305101cb8a5ffc3272f97c9266cd89963fa",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "bases may be larger than basis (2.4)",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "b753ef27e2091a40b133e8e284d935b0fb4f6ea3807c356677698ce8621da870",
+      "artifactSha256": "0e0523efa31c1413475e9d8d5428f3c5df692d57805d1b90e0e9735648eecbd1",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "another LLL constant than Exhibit 6",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "3a1f5beb88271e1a11dbf5022475c42a4806242cb1a035edde97535c9c167d29",
+      "artifactSha256": "6c5ecb793a63983d1063acff301fd97435445d8cd3ba26a8c65b12b9942a3627",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "another private-weight scale",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "618dc5d3614e52878759504d56715e78ef5cbbd8eda93e0744e69177553202f6",
+      "artifactSha256": "12c79855f7ddb1d7172251b154869b42cd75778668e18f8093a58bdcf0de3446",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "info() also gives the modulus",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "f26ddc6c2288128480c995245ae8b70228a5144e8176d38faa0c56ea5dd53f01",
+      "artifactSha256": "a60ffa225bb3d96e8b1b7d1c5649091a99e1044877a7bb2c6b21f55b691cbc1e",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "info() gives the complement target as the ciphertext",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "026bd2ca3c8e3d51cb9269e3aa219267c0cb82ce436165f69834deaca7ded2c5",
+      "artifactSha256": "6206c87f7f95043e69cc1baa92cf6e43e8a78cf9cbdf771fceb448872f7d6c4b",
       "failedTest": "pins the sizes, the limits and what info() discloses"
     },
     {
       "name": "every game in the browser reuses the first key",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "a43d6ff52db497d66ea8d4d01298f9aeb9d4b0c6974707b33d5856a263c0ebe8",
+      "artifactSha256": "12b40664f1c567730880884b5f45f6dea569ee431e6651751bdaf44104046343",
       "failedTest": "draws a new key and a new message for every game"
     },
     {
       "name": "every message is the same",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "b327193e34c87de603f2449f46124c6c9f10bdabeaf97f5cbee5a0d08dd0483b",
+      "artifactSha256": "5b4ccc324b963b796e538ea5c6d3bb5f18c74f9d249186ae64f4eb9f6d838a93",
       "failedTest": "draws a new key and a new message for every game"
     },
     {
       "name": "the key comes from the seeded stream of the page",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "5878964ef5f4502017365a58ff7a60ef7bac7cc69bdc04ac5a8250f0b9191c84",
+      "artifactSha256": "e41a1dc3cc021b36216629669d69ce128a524dcfc4b488db801a8a630f8675a3",
       "failedTest": "draws from the browser, not from the seeded stream of Reproducible Labs"
     },
     {
       "name": "an all-zero message is kept",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "443b2bcf5829f1c56261d25e307580fdf3cd5abd0b56060de73c7dc0d94d3a56",
+      "artifactSha256": "df221f1f47b3807b999118dac3305d8762e9fd3f54af21b9991b1fe9b91bb52a",
       "failedTest": "draws the message again when it is all 0 or all 1"
     },
     {
       "name": "an all-one message is kept",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "1fd553a1d3408684840345a557954e8487abc1489e05d8e54bd29d057b9e6dd1",
+      "artifactSha256": "af70032baac067da6b818b6f2e08d420a788c844c93f3727d7ffda26b806c886",
       "failedTest": "draws the message again when it is all 0 or all 1"
     },
     {
       "name": "the record counts every oracle call as a reduction",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "f7dc658ba8bd90f1287af205a5c09f60bd8eec596c7756f8e953c692cf5b57db",
+      "artifactSha256": "00c3578db556de5600549cc122809c1a9dd5d64f8dfdb21b953d67265c1b4dbf",
       "failedTest": "records the public values, the answer and each condition with the result"
     },
     {
       "name": "the record counts rows from 0",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "be71c9065af728977dc25a7af192aa498bd48406f8ca96be4cfdcaa9de767faa",
+      "artifactSha256": "4deb7580bd1866c0768fb39ea20bbe1c155d1ea4a1c811fb1fdde6e0bd7a1291",
       "failedTest": "records the public values, the answer and each condition with the result"
     },
     {
       "name": "the record names a basis when there is none",
       "file": "src/challenge/knapsack-bits.ts",
-      "artifactSha256": "e8774384c4020fb61343817f1ab76e76caae5ff81b8a61e6361cee7281fd9ddd",
+      "artifactSha256": "9ba3eb8afb1e406566b4f1885b41bb6eb265aeb6ed4afd0357a65543c8cda5e7",
       "failedTest": "records the public values, the answer and each condition with the result"
     }
   ],

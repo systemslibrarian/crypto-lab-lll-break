@@ -789,7 +789,22 @@ progress {
   }
 }
 
-/* ---- The exhibit strip: Exhibits 1 to 6, then the Challenge ----
+/* ---- Exhibit 7: Shamir's attack. The verdict block, its per-check list and the comparison table ---- */
+.sh-verdict { margin: 10px 0; }
+.sh-headline { margin: 0 0 .5rem; font-weight: 700; color: var(--text); }
+.sh-checks { margin: 0; padding-left: 1.1rem; font-family: var(--font-mono); font-size: .85rem; overflow-wrap: anywhere; }
+.sh-checks li { margin: .2rem 0; color: var(--text); }
+.sh-checks li[data-enforced="true"] { list-style: square; }
+.sh-checks li[data-enforced="true"]::marker { color: var(--green); }
+.sh-checks li[data-enforced="false"]::marker { color: var(--red); }
+.sh-contrast-wrap { overflow-x: auto; margin: 10px 0; }
+.sh-contrast { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sh-contrast caption { text-align: left; padding: 0 0 .4rem; color: var(--muted); }
+.sh-contrast th,
+.sh-contrast td { border: 1px solid var(--line-control); padding: .4rem .55rem; text-align: left; vertical-align: top; color: var(--text); }
+.sh-contrast thead th { background: var(--panel); }
+
+/* ---- The exhibit strip: Exhibits 1 to 7, then the Challenge ----
    --strip-line is the cell boundary: --line-control, this lab's control-border colour. Measured: 3.68:1 against a
    cell (--panel), 3.15:1 against a hovered cell, and at least 3.34:1 against the page where the strip crosses the
    cyan and red tints of the body gradient. Each cell draws its own top and left line; the list draws the right and

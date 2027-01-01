@@ -118,6 +118,31 @@ real-world parameter set. The demo's own README and guardrails say the same.
 
 ---
 
+## Shamir's Attack (Exhibit 7, `src/shamir.ts`)
+
+**Modeled**
+- Shamir's 1984 algorithm on the basic, unpermuted, single-iteration
+  Merkle-Hellman scheme: the trapdoor-pair definition, the sawtooth curves, the
+  accumulation-point window for the first `l` curves, the abort rule at `k`
+  points, the linear pieces inside each accumulation interval, and the smallest
+  fraction `W/M` inside each piece. All in exact integer and rational arithmetic.
+- The window used is a rigorous necessary condition for every trapdoor pair, so
+  the pair returned is the trapdoor pair with the smallest modulus, which a
+  separate brute force (`scripts/shamir-kat.py`) confirms on the pinned keys.
+
+**Simplified or replaced**
+- Part 1 does **not** run Lenstra's fixed-dimension integer programming
+  algorithm. It scans every `p` in `[0, a_1)`, which is exponential in the size
+  of `a_1` and is refused above `2^24`. The page's running time therefore says
+  nothing about the real attack's cost.
+- The permuted-order variant and multi-iteration Merkle-Hellman are not run.
+- `l` is offered from 2 to 6 and `k` as 100 or 1000. Shamir's `l = 4` guidance is
+  for `n = 100`; at toy sizes the window is wider, so more curves or a larger `k`
+  can be needed.
+
+**Consequence.** Exhibit 7 shows *what* Shamir's attack computes and *why* any
+trapdoor pair decrypts everything; it is not a benchmark of the attack.
+
 ## Further Reading — A Tiered Path
 
 Read top to bottom; each tier assumes the previous one. One sentence per item says

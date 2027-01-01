@@ -37,6 +37,17 @@ import {
   type PublicKnapsackInstance,
 } from '../src/knapsack';
 import { setSeed } from '../src/rng';
+import {
+  SCAN_LIMIT,
+  SHAMIR_ABORT_K,
+  decryptEveryMessage,
+  decryptWithTrapdoorPair,
+  shamirAttack,
+  simplestFractionBetween,
+  trapdoorWeights,
+  windowOffset,
+  type PublicKeyOnly,
+} from '../src/shamir';
 
 /**
  * Capture a thrown error rather than using `assert.throws(fn, /re/)`.
@@ -771,6 +782,230 @@ check('exhaustive enumeration is verifier-side ground truth and refuses large n'
     /refused above 16 weights/,
     'enumeration must refuse rather than hang',
   );
+});
+
+/* ------------------------------------------------------------------ */
+/* Exhibit 7: Shamir's attack on the PUBLIC KEY                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Expected values for Shamir's attack. Shamir's 1984 paper prints no numerical example, so
+ * every number in this table was computed by scripts/shamir-kat.py, a separate Python
+ * program that shares no code and no method with src/shamir.ts: it walks M = 2, 3, ... and
+ * tests candidate multipliers against the definition of a trapdoor pair, and it counts
+ * accumulation points by walking q instead of reducing residues. The public weights are
+ * inputs (the 1978 paper's printed key, and the keys already pinned above).
+ */
+const SHAMIR_KAT = [
+  {
+    label: 'Merkle-Hellman 1978 n=5 example',
+    publicWeights: PAPER.publicWeights,
+    designer: { multiplier: PAPER.multiplierInverse, modulus: PAPER.modulus },
+    modulus: 653n,
+    multiplier: 611n,
+    weights: [9n, 25n, 70n, 165n, 349n],
+    counts: [786, 201, 111, 111],
+  },
+  {
+    label: PINNED[0].label,
+    publicWeights: PINNED[0].publicWeights,
+    designer: { multiplier: 1242581n, modulus: 6653421n },
+    modulus: 18789n,
+    multiplier: 3509n,
+    weights: [17n, 19n, 138n, 240n, 611n, 1394n, 2847n, 5882n],
+    counts: [34680, 1866, 226, 47, 15],
+  },
+  {
+    label: PINNED[1].label,
+    publicWeights: PINNED[1].publicWeights,
+    designer: { multiplier: 283993n, modulus: 1004612n },
+    modulus: 33199n,
+    multiplier: 9385n,
+    weights: [11n, 26n, 58n, 130n, 264n, 533n, 1078n, 2155n, 4327n, 8669n],
+    counts: [3000, 26, 5, 5, 4],
+  },
+  {
+    label: PINNED[2].label,
+    publicWeights: PINNED[2].publicWeights,
+    designer: { multiplier: 160929n, modulus: 405316n },
+    modulus: 73183n,
+    multiplier: 29057n,
+    weights: [5n, 26n, 39n, 86n, 179n, 363n, 733n, 1470n, 2953n, 5913n, 11828n, 23661n],
+    counts: [483, 9, 7, 4, 4],
+  },
+];
+
+/** The first l whose accumulation-point count is under Shamir's k = 100. */
+function firstWorkingCurves(counts: readonly number[]): number {
+  const index = counts.findIndex((c) => c < SHAMIR_ABORT_K);
+  return index === -1 ? -1 : index + 2;
+}
+
+check("Shamir's attack returns the smallest trapdoor pair the independent brute force finds", () => {
+  for (const kat of SHAMIR_KAT) {
+    // The n=5 paper key keeps 111 points even at l = 4, so it needs k raised, which Section III
+    // allows ("By changing k and l ..."). Every other key uses Shamir's k = 100.
+    const curves = firstWorkingCurves(kat.counts);
+    const options = curves === -1 ? { curves: 4, abortAt: 1000 } : { curves, abortAt: SHAMIR_ABORT_K };
+    const result = shamirAttack({ publicWeights: kat.publicWeights }, options);
+    assert.equal(result.outcome, 'recovered', `${kat.label}: expected a trapdoor pair`);
+    assert.equal(result.trapdoor!.modulus.toString(), kat.modulus.toString(), `${kat.label}: M*`);
+    assert.equal(result.trapdoor!.multiplier.toString(), kat.multiplier.toString(), `${kat.label}: W*`);
+    assert.deepEqual(
+      result.trapdoor!.weights.map(String),
+      kat.weights.map(String),
+      `${kat.label}: W* a_i mod M*`,
+    );
+  }
+});
+
+check("Shamir's accumulation-point counts match the independent count for every l", () => {
+  for (const kat of SHAMIR_KAT) {
+    const result = shamirAttack({ publicWeights: kat.publicWeights }, { curves: 2, abortAt: 1_000_000 });
+    assert.deepEqual(result.depthCounts, kat.counts, `${kat.label}: counts for l = 2, 3, ...`);
+    assert.equal(result.scanned.toString(), kat.publicWeights[0].toString(), 'every p in [0, a_1) is scanned');
+  }
+});
+
+check('the recovered trapdoor decrypts every message and is not the designer pair', () => {
+  for (const kat of SHAMIR_KAT) {
+    const pair = { multiplier: kat.multiplier, modulus: kat.modulus, weights: kat.weights };
+    const every = decryptEveryMessage(kat.publicWeights, pair);
+    assert.equal(every.tested, 2 ** kat.publicWeights.length);
+    assert.equal(every.correct, every.tested, `${kat.label}: a message failed to decrypt`);
+    assert.equal(every.firstFailure, null);
+    assert.notEqual(
+      `${kat.modulus}/${kat.multiplier}`,
+      `${kat.designer.modulus}/${kat.designer.multiplier}`,
+      `${kat.label}: the smallest trapdoor is not the designer's pair`,
+    );
+    // The designer's own pair is a trapdoor too: the definition accepts it.
+    assert.notEqual(trapdoorWeights(kat.publicWeights, kat.designer.multiplier, kat.designer.modulus), null);
+  }
+  // The paper's own ciphertext, decrypted with the recovered pair: x = 0,1,0,1,1 as printed.
+  const paper = SHAMIR_KAT[0];
+  const read = decryptWithTrapdoorPair(
+    { multiplier: paper.multiplier, modulus: paper.modulus, weights: paper.weights },
+    PAPER.ciphertext,
+  );
+  assert.deepEqual(read.bits, PAPER.bits, "the recovered pair must decrypt the paper's ciphertext");
+  assert.equal(read.consistent, true);
+});
+
+check('a pair that fails one message is caught by the every-message check', () => {
+  const paper = SHAMIR_KAT[0];
+  // Swap the two largest transformed weights: still a list of numbers, no longer this key's.
+  const wrong = [9n, 25n, 70n, 349n, 165n];
+  const every = decryptEveryMessage(paper.publicWeights, {
+    multiplier: paper.multiplier,
+    modulus: paper.modulus,
+    weights: wrong,
+  });
+  assert.equal(every.correct < every.tested, true, 'wrong weights must fail some message');
+  assert.notEqual(every.firstFailure, null);
+  assert.equal(trapdoorWeights(paper.publicWeights, paper.multiplier + 1n, paper.modulus), null);
+});
+
+check("the designer's own accumulation point passes every window", () => {
+  // The window is a necessary condition for ANY trapdoor pair, so the designer's must pass it.
+  for (const fixture of PINNED) {
+    const pair = seededKey(fixture.n, fixture.scaleBits, fixture.seed);
+    const { modulus, multiplierInverse } = pair.privateKey;
+    const a1 = pair.publicWeights[0];
+    const p = (multiplierInverse * a1) / modulus;
+    for (let i = 2; i <= fixture.n; i += 1) {
+      assert.notEqual(windowOffset(pair.publicWeights, p, i), null, `${fixture.label}: curve ${i}`);
+    }
+  }
+  // The paper key too.
+  const p = (PAPER.multiplierInverse * PAPER.publicWeights[0]) / PAPER.modulus;
+  for (let i = 2; i <= 5; i += 1) assert.notEqual(windowOffset(PAPER.publicWeights, p, i), null);
+});
+
+check('the simplest fraction in an open interval has the least denominator', () => {
+  const f = (num: bigint, den: bigint) => ({ num, den });
+  // Worked by hand.
+  assert.deepEqual(simplestFractionBetween(f(1n, 3n), f(1n, 2n)), f(2n, 5n));
+  assert.deepEqual(simplestFractionBetween(f(1n, 2n), f(1n, 1n)), f(2n, 3n), 'open at an integer end');
+  assert.deepEqual(simplestFractionBetween(f(2n, 1n), f(5n, 2n)), f(7n, 3n), 'open at both ends');
+  assert.deepEqual(simplestFractionBetween(f(0n, 1n), f(1n, 100n)), f(1n, 101n));
+  assert.deepEqual(simplestFractionBetween(f(3n, 7n), f(4n, 7n)), f(1n, 2n));
+  // Against a direct search over denominators, on a sweep of intervals.
+  for (let a = 1n; a < 40n; a += 1n) {
+    const lo = f(a, 41n);
+    const hi = f(a + 1n, 41n);
+    let expected: { num: bigint; den: bigint } | null = null;
+    for (let d = 1n; expected === null; d += 1n) {
+      for (let n = 0n; n <= d; n += 1n) {
+        if (n * 41n > a * d && n * 41n < (a + 1n) * d) {
+          expected = f(n, d);
+          break;
+        }
+      }
+    }
+    assert.deepEqual(simplestFractionBetween(lo, hi), expected, `(${a}/41, ${a + 1n}/41)`);
+  }
+});
+
+check("Shamir's attack aborts at k accumulation points and reports no trapdoor", () => {
+  const kat = SHAMIR_KAT[1]; // l = 4 leaves 226 points, over k = 100
+  const result = shamirAttack({ publicWeights: kat.publicWeights }, { curves: 4, abortAt: SHAMIR_ABORT_K });
+  assert.equal(result.outcome, 'aborted');
+  assert.equal(result.accumulationPointCount, kat.counts[2]);
+  assert.equal(result.trapdoor, null, 'an aborted run must carry no trapdoor');
+  assert.equal(result.accumulationPoints.length, SHAMIR_ABORT_K, 'only k points are kept');
+});
+
+check("Shamir's attack refuses an a_1 above the Part 1 scan budget", () => {
+  const over = BigInt(SCAN_LIMIT) + 1n;
+  const result = shamirAttack(
+    { publicWeights: [over, 3n * over, 5n * over, 7n * over] },
+    { curves: 3, abortAt: SHAMIR_ABORT_K },
+  );
+  assert.equal(result.outcome, 'refused');
+  assert.match(result.refusal ?? '', /scan budget/);
+  assert.equal(result.scanned, 0, 'a refused run scans nothing');
+  assert.equal(
+    shamirAttack({ publicWeights: [5n, 0n, 7n] }, { curves: 2, abortAt: 100 }).outcome,
+    'refused',
+    'non-positive weights are refused',
+  );
+  assert.equal(
+    shamirAttack({ publicWeights: PAPER.publicWeights }, { curves: 6, abortAt: 100 }).outcome,
+    'refused',
+    'l above n is refused',
+  );
+});
+
+check("Shamir's attack reads only the public weights", () => {
+  const touched: string[] = [];
+  const backing = { publicWeights: PAPER.publicWeights };
+  const spy = new Proxy(backing as unknown as PublicKeyOnly, {
+    get(obj, prop) {
+      const key = String(prop);
+      touched.push(key);
+      if (key !== 'publicWeights') throw new Error(`shamirAttack read an undeclared property: ${key}`);
+      return (obj as Record<string, unknown>)[key];
+    },
+  });
+  const result = shamirAttack(spy, { curves: 4, abortAt: 1000 });
+  assert.equal(result.outcome, 'recovered');
+  assert.deepEqual([...new Set(touched)], ['publicWeights']);
+});
+
+check("Shamir's attack succeeds on the pinned Lagarias-Odlyzko failure key", () => {
+  const bits = toBits('0110100101100101');
+  const pair = seededKey(16, 1, 30);
+  const target = encryptBits(pair.publicWeights, bits);
+  assert.equal(attackPublicOnly({ publicWeights: pair.publicWeights, target, delta: DELTA }).outcome, 'no-candidate');
+  const result = shamirAttack({ publicWeights: pair.publicWeights }, { curves: 4, abortAt: SHAMIR_ABORT_K });
+  assert.equal(result.outcome, 'recovered');
+  // From scripts/shamir-kat.py: here the smallest trapdoor IS the designer's pair.
+  assert.equal(result.trapdoor!.modulus, 193452n);
+  assert.equal(result.trapdoor!.multiplier, 73147n);
+  assert.equal(result.trapdoor!.modulus, pair.privateKey.modulus);
+  assert.deepEqual(decryptWithTrapdoorPair(result.trapdoor!, target).bits, bits);
+  assert.equal(decryptEveryMessage(pair.publicWeights, result.trapdoor!).correct, 65536);
 });
 
 /* ------------------------------------------------------------------ */

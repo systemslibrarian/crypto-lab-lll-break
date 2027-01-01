@@ -21,7 +21,9 @@ import { boot, driveAllStates, NARROW, reportCollected, watchPageErrors } from '
  * Lagarias-Odlyzko basis rendered, its trapdoor transcript, its public lattice
  * verdict, its retired state, its over-budget refusal, its n=12 13x13 basis,
  * its n=16 complement-pass success and failure, and its all-one Algorithm SV
- * domain refusal; and the finished page with all thirteen disclosures open.
+ * domain refusal; Exhibit 7's recovered trapdoor with its negative claim, its
+ * abort at k accumulation points and a refusal; and the finished page with all
+ * fifteen disclosures open.
  * Each of those is scanned in {dark, light} × {1280px, 380px}.
  *
  * Clipboard permission is granted because "Copy lab link" calls

@@ -7,7 +7,8 @@ import { defineConfig, devices } from '@playwright/test';
 // base-path handling and asset URLs, so a green run proved nothing about it.
 // The port is unique across the crypto-lab fleet — with `reuseExistingServer`
 // a shared port lets the suite silently scan a *different* lab's preview.
-const PORT = 4606;
+// LAB_PORT lets a shared machine move the preview off this default; CI never sets it.
+const PORT = Number(process.env.LAB_PORT ?? 4606);
 // Vite serves under a GitHub Pages base path; tests must hit it, not '/'.
 const BASE = '/crypto-lab-lll-break/';
 

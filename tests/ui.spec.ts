@@ -589,3 +589,286 @@ test('the knapsack panel reflows at 380px without horizontal overflow', async ({
   );
   expect(overflow, 'the page must not scroll sideways at 380px').toBeLessThanOrEqual(1);
 });
+
+/* ---------------------------------------------------------------------- */
+/* Exhibit 7 - Shamir's attack on the public key                            */
+/* ---------------------------------------------------------------------- */
+
+interface ShamirRaw {
+  source: string;
+  publicWeights: string[];
+  curves: number;
+  abortAt: number;
+  outcome: string;
+  accumulationPointCount: number;
+  depthCounts: number[];
+  refusal: string | null;
+  ciphertext: string;
+  sentBits: string;
+  lagariasOdlyzko: { outcome: string; bits: string | null };
+  trapdoor?: { multiplier: string; modulus: string; weights: string[] };
+  designer?: { multiplier: string; modulus: string };
+  sameAsDesigner?: boolean;
+  everyMessage?: { tested: number; correct: number };
+  decryptedBits?: string;
+}
+
+async function shamirRaw(page: import('@playwright/test').Page): Promise<ShamirRaw> {
+  const text = (await page.locator('#sh-raw-json').textContent()) ?? '';
+  expect(text.length, 'the raw JSON must be populated').toBeGreaterThan(0);
+  return JSON.parse(text) as ShamirRaw;
+}
+
+/**
+ * The definition of a trapdoor pair, written again here from scratch: W*a_i mod M positive,
+ * strictly superincreasing, total below M. Shares no code with the page.
+ */
+function independentTrapdoor(weights: bigint[], w: bigint, m: bigint): bigint[] | null {
+  const out: bigint[] = [];
+  let total = 0n;
+  for (const a of weights) {
+    const t = (w * a) % m;
+    if (t <= total) return null;
+    out.push(t);
+    total += t;
+  }
+  return total < m ? out : null;
+}
+
+/** Decrypt every n-bit message independently: encrypt with the public weights, greedy-decode. */
+function independentEveryMessage(weights: bigint[], w: bigint, m: bigint, trap: bigint[]): number {
+  let correct = 0;
+  for (let mask = 0; mask < 1 << weights.length; mask += 1) {
+    let c = 0n;
+    for (let i = 0; i < weights.length; i += 1) if ((mask >> i) & 1) c += weights[i];
+    let r = (w * c) % m;
+    let back = 0;
+    for (let i = weights.length - 1; i >= 0; i -= 1) {
+      if (r >= trap[i]) {
+        r -= trap[i];
+        back |= 1 << i;
+      }
+    }
+    if (back === mask && r === 0n) correct += 1;
+  }
+  return correct;
+}
+
+async function runShamir(page: import('@playwright/test').Page, curves: string, abortAt: string): Promise<void> {
+  await page.locator('#sh-curves').selectOption(curves);
+  await page.locator('#sh-abort').selectOption(abortAt);
+  await page.getByRole('button', { name: "Run Shamir's Attack (public key only)" }).click();
+  await expect(page.locator('#sh-headline')).not.toBeEmpty();
+}
+
+test('the Shamir exhibit ships locked and sits between Exhibit 6 and the Challenge', async ({ page }) => {
+  await expect(page.locator('#sh-run')).toBeDisabled();
+  await expect(page.locator('#sh-use-ex6')).toBeDisabled();
+  await expect(page.locator('#sh-output')).toBeEmpty();
+  await expect(page.locator('#sh-verdict')).toBeHidden();
+  const strip = page.locator('.exhibit-strip-item');
+  await expect(strip).toHaveCount(8);
+  await expect(strip.nth(6)).toHaveAttribute('href', '#exhibit-7');
+  await expect(strip.nth(6)).toContainText('07');
+  await expect(strip.nth(7)).toHaveAttribute('href', '#challenge');
+  await expect(strip.nth(7)).toContainText('08');
+  // Generating in Exhibit 6 unlocks the hand-over button.
+  await knapsackSetup(page);
+  await expect(page.locator('#sh-use-ex6')).toBeEnabled();
+});
+
+test("Shamir's trapdoor for the 1978 paper key decrypts everything and is not the designer's key", async ({ page }) => {
+  // 4.1d: the fixture is reached through the UI ...
+  await page.getByRole('button', { name: "Load the 1978 paper's n=5 key" }).click();
+  await expect(page.locator('#sh-curves')).toHaveValue('4');
+  await expect(page.locator('#sh-abort')).toHaveValue('1000');
+  await page.getByRole('button', { name: "Run Shamir's Attack (public key only)" }).click();
+
+  // ... every check the page renders is green ...
+  const checks = page.locator('#sh-checks li');
+  await expect(checks).toHaveCount(4);
+  await expect(page.locator('#sh-checks li[data-enforced="false"]')).toHaveCount(0);
+  await expect(page.locator('#sh-checks li[data-enforced="true"]')).toHaveCount(4);
+  await expect(page.locator('#sh-headline')).toHaveText("DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY");
+
+  // ... and the limitation is on screen in that state, not behind a disclosure.
+  const negative = page.locator('#sh-negative');
+  await expect(negative).toBeVisible();
+  await expect(negative).toContainText("What keeping the designer's pair secret did not buy");
+  await expect(negative).toContainText('(3950, 8443) was never found');
+  await expect(negative).toContainText('never rested on that particular pair');
+
+  // Independent re-derivation from the raw data.
+  const raw = await shamirRaw(page);
+  const weights = raw.publicWeights.map(BigInt);
+  // Merkle and Hellman 1978, p. 526, as printed: the input is the paper's key.
+  expect(weights).toEqual([5457n, 1663n, 216n, 6013n, 7439n]);
+  const w = BigInt(raw.trapdoor!.multiplier);
+  const m = BigInt(raw.trapdoor!.modulus);
+  // From scripts/shamir-kat.py, the separate brute force: (W*, M*) = (611, 653).
+  expect([w, m]).toEqual([611n, 653n]);
+  const trap = independentTrapdoor(weights, w, m);
+  expect(trap, 'the pair must satisfy the definition when re-checked here').not.toBeNull();
+  expect(trap!.map(String)).toEqual(raw.trapdoor!.weights);
+  expect(independentEveryMessage(weights, w, m, trap!)).toBe(32);
+  expect(raw.everyMessage).toEqual({ tested: 32, correct: 32 });
+  // The paper's own ciphertext 15115 and its printed bits x1..x5 = 0,1,0,1,1.
+  expect(raw.ciphertext).toBe('15115');
+  expect(raw.decryptedBits).toBe('01011');
+  // Not the designer's pair, which is a trapdoor too.
+  expect(raw.designer).toEqual({ multiplier: '3950', modulus: '8443' });
+  expect(raw.sameAsDesigner).toBe(false);
+  expect(independentTrapdoor(weights, 3950n, 8443n)).not.toBeNull();
+  // And no smaller modulus admits any trapdoor at all (one assertion over the whole search).
+  const smaller: string[] = [];
+  for (let mm = 2n; mm < m; mm += 1n) {
+    for (let ww = 1n; ww < mm; ww += 1n) {
+      if (independentTrapdoor(weights, ww, mm) !== null) smaller.push(`(${ww}, ${mm})`);
+    }
+  }
+  expect(smaller, 'no trapdoor pair may have a modulus below M*').toEqual([]);
+});
+
+test("Shamir's trapdoor for Exhibit 6's seeded key is re-derived independently", async ({ page }) => {
+  await knapsackSetup(page);
+  const keys = (await page.locator('#mh-keys').textContent()) ?? '';
+  const { weights, target } = readPublicInstance(keys);
+  const designerW = (keys.match(/w\^-1 mod m = (\d+)/) ?? [])[1];
+  const designerM = (keys.match(/m {2}= (\d+)/) ?? [])[1];
+  await page.getByRole('button', { name: "Use Exhibit 6's key" }).click();
+  await runShamir(page, '5', '100');
+  await expect(page.locator('#sh-headline')).toHaveText("DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY");
+
+  const raw = await shamirRaw(page);
+  expect(raw.publicWeights).toEqual(weights.map(String));
+  expect(raw.ciphertext).toBe(target.toString());
+  const w = BigInt(raw.trapdoor!.multiplier);
+  const m = BigInt(raw.trapdoor!.modulus);
+  // From scripts/shamir-kat.py: the smallest trapdoor pair for this key is (3509, 18789).
+  expect([w, m]).toEqual([3509n, 18789n]);
+  const trap = independentTrapdoor(weights, w, m);
+  expect(trap).not.toBeNull();
+  expect(independentEveryMessage(weights, w, m, trap!)).toBe(256);
+  // The message Exhibit 6 sent, read back with the recovered pair, here in the test.
+  let r = (w * target) % m;
+  const bits = new Array(8).fill('0');
+  for (let i = 7; i >= 0; i -= 1) {
+    if (r >= trap![i]) {
+      r -= trap![i];
+      bits[i] = '1';
+    }
+  }
+  expect(bits.join('')).toBe('01101001');
+  expect(r).toBe(0n);
+  // The designer's pair printed in Exhibit 6 is a different trapdoor.
+  expect(raw.designer).toEqual({ multiplier: designerW, modulus: designerM });
+  expect(`${designerW}/${designerM}`).not.toBe(`${w}/${m}`);
+  expect(independentTrapdoor(weights, BigInt(designerW!), BigInt(designerM!))).not.toBeNull();
+  // Accumulation points at l = 2..6, from the independent count in scripts/shamir-kat.py.
+  expect(raw.depthCounts).toEqual([34680, 1866, 226, 47, 15]);
+});
+
+test('Shamir aborts at k accumulation points and reports no trapdoor', async ({ page }) => {
+  await knapsackSetup(page);
+  await page.getByRole('button', { name: "Use Exhibit 6's key" }).click();
+  await runShamir(page, '4', '100');
+  await expect(page.locator('#sh-headline')).toContainText('ABORTED - 226 accumulation points');
+  await expect(page.locator('#sh-checks li')).toHaveCount(0);
+  await expect(page.locator('#sh-negative')).toBeHidden();
+  await expect(page.locator('#sh-status')).toContainText('not a security result');
+  await expect(page.locator('#sh-output')).toContainText('Part 2 is not run, and no trapdoor is reported');
+  const raw = await shamirRaw(page);
+  expect(raw.outcome).toBe('aborted');
+  expect(raw.accumulationPointCount).toBe(226);
+  expect(raw.trapdoor).toBeUndefined();
+});
+
+test('Shamir refuses a key whose a_1 is over the scan budget, by name', async ({ page }) => {
+  await page.locator('#lab-seed').fill('1');
+  await page.getByRole('button', { name: 'Apply seed' }).click();
+  await page.locator('#mh-n').selectOption('16');
+  await page.locator('#mh-scale').fill('20');
+  await page.getByRole('button', { name: 'Generate Knapsack Key' }).click();
+  await expect(page.locator('#mh-keys')).toContainText('PUBLIC');
+  await page.getByRole('button', { name: "Use Exhibit 6's key" }).click();
+  await runShamir(page, '4', '100');
+  await expect(page.locator('#sh-headline')).toHaveText('REFUSED - no trapdoor was searched for.');
+  await expect(page.locator('#sh-output')).toContainText('scan budget');
+  await expect(page.locator('#sh-output')).toContainText("Lenstra's integer programming algorithm");
+  const raw = await shamirRaw(page);
+  expect(raw.outcome).toBe('refused');
+  expect(BigInt(raw.publicWeights[0]) > 1n << 24n).toBe(true);
+  expect(raw.trapdoor).toBeUndefined();
+});
+
+test("Shamir succeeds on the key where Lagarias-Odlyzko failed, and says when it found the designer's pair", async ({ page }) => {
+  await page.locator('#lab-seed').fill('30');
+  await page.getByRole('button', { name: 'Apply seed' }).click();
+  await page.locator('#mh-n').selectOption('16');
+  await page.locator('#mh-scale').fill('1');
+  await page.locator('#mh-bits').fill('0110100101100101');
+  await page.getByRole('button', { name: 'Generate Knapsack Key' }).click();
+  const keys = (await page.locator('#mh-keys').textContent()) ?? '';
+  const { weights } = readPublicInstance(keys);
+  const designerM = (keys.match(/m {2}= (\d+)/) ?? [])[1];
+  await page.getByRole('button', { name: "Use Exhibit 6's key" }).click();
+  await runShamir(page, '4', '100');
+
+  await expect(page.locator('#sh-c-lo')).toHaveText('No verified candidate for this ciphertext');
+  await expect(page.locator('#sh-c-shamir')).toHaveText('Decrypted 65536 of 65536 messages with one recovered pair');
+  await expect(page.locator('#sh-checks li[data-enforced="false"]')).toHaveCount(0);
+  // On this key the smallest trapdoor is the designer's own, and the page must say so
+  // rather than print the usual "not the designer's key".
+  await expect(page.locator('#sh-headline')).toHaveText("DECRYPTS EVERY MESSAGE - and here it IS the designer's pair");
+  await expect(page.locator('#sh-negative')).toContainText('a property of this key, not of the attack');
+  const raw = await shamirRaw(page);
+  expect(raw.lagariasOdlyzko.outcome).toBe('no-candidate');
+  expect(raw.sameAsDesigner).toBe(true);
+  expect(raw.trapdoor!.modulus).toBe(designerM);
+  const w = BigInt(raw.trapdoor!.multiplier);
+  const m = BigInt(raw.trapdoor!.modulus);
+  // From scripts/shamir-kat.py.
+  expect([w, m]).toEqual([73147n, 193452n]);
+  expect(independentTrapdoor(weights, w, m)).not.toBeNull();
+});
+
+test("changing Exhibit 6's key retires Exhibit 7's verdict", async ({ page }) => {
+  await knapsackSetup(page);
+  await page.getByRole('button', { name: "Use Exhibit 6's key" }).click();
+  await runShamir(page, '5', '100');
+  await expect(page.locator('#sh-output')).toContainText('RECOVERED TRAPDOOR PAIR');
+  await page.locator('#mh-bits').fill('11101001');
+  await expect(page.locator('#sh-output')).toBeEmpty();
+  await expect(page.locator('#sh-verdict')).toBeHidden();
+  await expect(page.locator('#sh-raw-json')).toBeEmpty();
+  await expect(page.locator('#sh-run')).toBeDisabled();
+  await expect(page.locator('#sh-status')).toContainText('retired');
+});
+
+test('changing l retires the Shamir verdict, and re-selecting the same l does not', async ({ page }) => {
+  await knapsackSetup(page);
+  await page.getByRole('button', { name: "Use Exhibit 6's key" }).click();
+  await runShamir(page, '5', '100');
+  await expect(page.locator('#sh-output')).toContainText('RECOVERED TRAPDOOR PAIR');
+  // No-op guard: the same value again changes nothing.
+  await page.locator('#sh-curves').selectOption('5');
+  await expect(page.locator('#sh-output')).toContainText('RECOVERED TRAPDOOR PAIR');
+  await page.locator('#sh-curves').selectOption('6');
+  await expect(page.locator('#sh-output')).toBeEmpty();
+  await expect(page.locator('#sh-verdict')).toBeHidden();
+  await expect(page.locator('#sh-status')).toContainText('Previous Shamir verdict retired');
+  // The key itself stays loaded, so the run can be repeated at the new l.
+  await expect(page.locator('#sh-run')).toBeEnabled();
+});
+
+test('the Shamir exhibit states its substitution and limits without being opened', async ({ page }) => {
+  const sub = page.locator('#sh-substitution');
+  await expect(sub).toBeVisible();
+  await expect(sub).toContainText("does not run Lenstra's algorithm");
+  await expect(sub).toContainText('refuses any a_1 above 2^24');
+  await expect(sub).toContainText('says nothing about the cost of the real attack');
+  const threat = page.locator('#sh-threat');
+  await expect(threat).toContainText('public weights and nothing else');
+  await expect(threat).toContainText('multi-iteration');
+  await expect(threat).toContainText('Historical and broken');
+});

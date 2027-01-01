@@ -2,7 +2,7 @@
 
 ## What It Is
 
-This demo shows LLL lattice reduction and toy BKZ reduction on Learning With Errors (LWE) embeddings in the browser. It focuses on the attacker workflow: reduce a basis, search for short vectors, and test whether secret recovery is possible at a chosen parameter set. The core problem illustrated is how SVP-approximation quality affects practical LWE attacks. This is a post-quantum cryptography educational model, not a production cryptanalytic tool and not evidence that LLL breaks real Kyber parameters. A sixth exhibit turns the same reducer on a historical target: a toy Merkle-Hellman trapdoor knapsack, where LLL recovers message bits from public data alone, and where the lesson is why NP-completeness never secured the scheme. In the **Challenge**, students write that knapsack attack themselves in Python: they build the lattice basis from a fresh toy key, reduce it with this lab's LLL, read the message bits out of a short row, and measure how often it works.
+This demo shows LLL lattice reduction and toy BKZ reduction on Learning With Errors (LWE) embeddings in the browser. It focuses on the attacker workflow: reduce a basis, search for short vectors, and test whether secret recovery is possible at a chosen parameter set. The core problem illustrated is how SVP-approximation quality affects practical LWE attacks. This is a post-quantum cryptography educational model, not a production cryptanalytic tool and not evidence that LLL breaks real Kyber parameters. A sixth exhibit turns the same reducer on a historical target: a toy Merkle-Hellman trapdoor knapsack, where LLL recovers message bits from public data alone, and where the lesson is why NP-completeness never secured the scheme. A seventh exhibit runs Shamir's 1982 attack on the same scheme: it computes a working trapdoor from the public key alone, decrypts every message with it, and shows that the trapdoor it finds is usually not the designer's. In the **Challenge**, students write that knapsack attack themselves in Python: they build the lattice basis from a fresh toy key, reduce it with this lab's LLL, read the message bits out of a short row, and measure how often it works.
 
 ## When to Use It
 
@@ -16,7 +16,7 @@ This demo shows LLL lattice reduction and toy BKZ reduction on Learning With Err
 
 **[systemslibrarian.github.io/crypto-lab-lll-break](https://systemslibrarian.github.io/crypto-lab-lll-break/)**
 
-The live app lets you step through LLL, inspect Gram-Schmidt/Lovász behavior, generate toy LWE instances, and run LLL/BKZ-based recovery attempts. The LWE exhibits do not perform encryption/decryption; they demonstrate reduction-and-recovery attack dynamics for educational analysis. Exhibit 6 is the deliberate exception, because contrasting a legitimate Merkle-Hellman trapdoor decryption with a public-only lattice attack on the same ciphertext is the whole point of it. Controls include lattice dimension presets, delta, LWE parameters (`n`, `q`, `sigma`), and BKZ block size (`beta`).
+The live app lets you step through LLL, inspect Gram-Schmidt/Lovász behavior, generate toy LWE instances, and run LLL/BKZ-based recovery attempts. The LWE exhibits do not perform encryption/decryption; they demonstrate reduction-and-recovery attack dynamics for educational analysis. Exhibits 6 and 7 are the deliberate exceptions: contrasting a legitimate Merkle-Hellman trapdoor decryption with a public-only attack on the same key or ciphertext is the whole point of them. Controls include lattice dimension presets, delta, LWE parameters (`n`, `q`, `sigma`), and BKZ block size (`beta`).
 
 ## What Can Go Wrong
 
@@ -52,6 +52,7 @@ npm run dev
 | 4 | Break a Toy LWE Instance | Derive why `(-s, e, +-1)` is short in the primal embedding, and recover `s` by genuine reduction — never confusing it with the brute-force baseline. A color-coded block view of the embedding matrix (secret / error-q-ary / embed columns) animates the bottom-row-minus-`sum(s_i·row_i)` cancellation so the short vector visibly emerges; the norm-gap confidence meter carries a "what am I looking at" caption. |
 | 5 | Parameter Explorer | Explain why tiny parameters fall to LLL/BKZ while Kyber-like dimensions push the required `beta` (and cost) out of reach. The `n≈50` line and `beta ≈ n/(2·log2(q/sigma))` formula are labelled on-screen as a rough teaching model (not a security estimate — real numbers come from the lattice estimator), with a one-line derivation tooltip for `beta`. |
 | 6 | Knapsack Trapdoors and the Limits of Worst-Case Hardness | Build a toy Merkle-Hellman trapdoor knapsack, encrypt with it, decrypt with the trapdoor, then recover the message bits from **public data alone** by handing a Lagarias-Odlyzko lattice to the same LLL engine. Say why "subset sum is NP-complete" never protected it: NP-completeness is about the *hardest* instances, and a cryptosystem is a *distribution*. |
+| 7 | Shamir's Attack: A Trapdoor from the Public Key | Recover *a* trapdoor pair `(W*, M*)` from the public weights alone, with Shamir's accumulation points and linear subintervals, then decrypt every one of the `2^n` messages with it. Say why it is usually not the designer's `(w^-1, m)` and why that does not matter, and contrast an attack on the key with Lagarias-Odlyzko's attack on one ciphertext. Part 1's integer programming step is replaced by a labelled exhaustive scan that only toy keys allow. |
 | Challenge | Write the Knapsack Attack in Python | Build basis (2.4) from the public weights and the ciphertext of a fresh 10-bit toy key, reduce it with `oracle.reduce` (this lab's LLL), read the message bits out of a reduced row, and explain why the message vector `(x, 0)` is short enough for LLL to find. |
 
 Every canvas carries a persistent legend (red = your input basis, green = current/reduced basis, dashed cyan = Gram-Schmidt directions, dots = lattice points) so the visuals read without reverse-engineering the code.
@@ -75,7 +76,8 @@ public weights.
   `a'` remain unknown to this attack.
 - It is **not** Shamir's attack. Shamir's attack seeks a usable decryption pair
   `(W*, M*)`, which need not equal the pair used by the encrypter; that is what
-  historically broke the basic scheme, and it is not implemented here.
+  historically broke the basic scheme. Exhibit 6 does not run it;
+  [Exhibit 7](#exhibit-7-in-detail-shamirs-attack-on-the-key) does.
   Lagarias and Odlyzko draw that same line themselves, describing their method
   as complementary to attacks "based on recovering trapdoor information".
 - **Failure to recover is not a security result.** It is one browser-scale LLL
@@ -184,6 +186,17 @@ so low density and large `n` cannot be had together here.
   Sections used: I p. 525, equations (1) and (2); II p. 526, equations (3)-(8)
   and the n=5 worked example, which this repository reproduces as a pinned
   known-answer check.
+- A. Shamir, "A Polynomial-Time Algorithm for Breaking the Basic Merkle-Hellman
+  Cryptosystem", *IEEE Transactions on Information Theory* **IT-30**(5),
+  September 1984, pp. 699-704. doi:[10.1109/TIT.1984.1056964](https://doi.org/10.1109/TIT.1984.1056964).
+  Presented at FOCS 1982 (doi:[10.1109/SFCS.1982.5](https://doi.org/10.1109/SFCS.1982.5)).
+  Sections used: II (trapdoor pair), III (sawtooth curves, accumulation points,
+  the window system, the abort rule, linear subintervals), IV (the abort
+  analysis). Exhibit 7 implements it with the substitution stated above.
+- H. W. Lenstra Jr., "Integer Programming with a Fixed Number of Variables",
+  *Mathematics of Operations Research* **8**(4), 1983, pp. 538-548.
+  doi:[10.1287/moor.8.4.538](https://doi.org/10.1287/moor.8.4.538). Cited as the
+  Part 1 algorithm Exhibit 7 does **not** run.
 - J. C. Lagarias and A. M. Odlyzko, "Solving Low-Density Subset Sum Problems",
   *Journal of the ACM* **32**(1), January 1985, pp. 229-246.
   doi:[10.1145/2455.2461](https://doi.org/10.1145/2455.2461). Sections used: 1
@@ -235,6 +248,112 @@ Merkle-Hellman (2) as `>` and drops the prime on `a'` in (8). Both corruptions
 change the mathematics. The paper's own n=5 example independently settles the
 first - its step-2 residue is exactly `a'_2 = 196` and its printed answer is
 `x_2 = 1`, which a strict `>` cannot produce.
+
+## Exhibit 7 in detail: Shamir's attack on the key
+
+**Merkle-Hellman is historical and broken. Do not use any of this for anything.**
+
+Exhibit 6 attacks one ciphertext. Exhibit 7 attacks the key. It follows A. Shamir,
+"A Polynomial-Time Algorithm for Breaking the Basic Merkle-Hellman
+Cryptosystem", *IEEE Transactions on Information Theory* **IT-30**(5), 1984,
+Sections II-IV (read from the Master Catalog copy, CL19014).
+
+### What it does
+
+In Shamir's notation a **trapdoor pair** is any pair of natural numbers `(W, M)`
+such that `W * a_i mod M` is superincreasing and its sum is smaller than `M`.
+With such a pair, `W * c mod M` is exactly the sum of the chosen transformed
+weights, and the greedy pass reads every message off. The designer's pair
+`(w^-1 mod m, m)` is one trapdoor pair; Shamir's algorithm finds one, "not
+guaranteed to find the original modulus and multiplier" (Section III).
+
+- **Part 1, accumulation points.** Put `V = W/M`. Each `V * a_i mod 1` is a
+  sawtooth with minima at `q/a_i`. A trapdoor's `V` must lie just to the right
+  of a minimum of every curve, so the minima of the first `l` curves must
+  cluster: integers `p, q_2, ..., q_l` with `p*a_i - q_i*a_1` in a small window.
+  Shamir aborts when there are `k` or more such `p` (his example: `k = 100`).
+- **Part 2, linear pieces.** Inside `[p/a_1, (p+1)/a_1)` every curve is linear
+  between its breaks, so "positive, superincreasing, sum below 1" is a set of
+  linear inequalities in `V` whose solution is an open interval. The page takes
+  the fraction with the smallest denominator inside it (continued-fraction
+  descent), which is the smallest `M` and `W` Shamir asks for.
+
+The window is rigorous, not tuned. For **any** trapdoor pair, the `n` positive
+superincreasing terms sum to less than `M`, so term `i` is below `M / 2^(n-i)`.
+That gives, for `i = 2..l`,
+
+```
+-a_i / 2^(n-1)  <  p*a_i - q_i*a_1  <  a_1 / 2^(n-i)
+```
+
+so every trapdoor pair lies in some scanned interval, Part 2 sees all of them,
+and the pair returned has the **smallest modulus of any trapdoor pair** for that
+key. The scan also keeps `p = 0`, which always passes and which the paper's
+range starts after, so the search covers every `V`.
+
+### The one substitution
+
+Shamir finds the accumulation points with Lenstra's integer programming
+algorithm in fixed dimension (and binary search on `p`). That is the step that
+makes the attack polynomial. **This page does not run Lenstra's algorithm.** It
+checks every `p` in `[0, a_1)` against the window conditions exactly, in exact
+integer arithmetic, and refuses any `a_1 > 2^24`. That scan is exponential in the
+bit length of `a_1` and says nothing about the cost of the real attack. The
+decision is recorded in [docs/decisions-shamir.md](docs/decisions-shamir.md).
+
+### The negative claim, and its fixture
+
+*Keeping the designer's pair `(w^-1, m)` secret does not keep basic
+Merkle-Hellman messages secret.* Load the 1978 paper's `n = 5` key and run: the
+page finds `(W*, M*) = (611, 653)`, every check it prints is green (the
+transformed weights `[9, 25, 70, 165, 349]` are superincreasing, their sum 618 is
+below 653, all 32 messages decrypt, and the paper's ciphertext 15115 decrypts to
+its printed bits), and the designer's `(3950, 8443)` was never found. The verdict
+reads "DECRYPTS EVERY MESSAGE - AND IS NOT THE DESIGNER'S KEY". Sometimes the
+smallest pair *is* the designer's: on Exhibit 6's seed-30 `n = 16`, `k = 1` key
+(the one where Lagarias-Odlyzko fails) it is, and the page says so instead of
+printing the usual verdict.
+
+### Expected values
+
+Shamir's paper prints no numerical example, so the expected values pinned in
+`scripts/knapsack-verify.ts` and `tests/ui.spec.ts` come from
+[`scripts/shamir-kat.py`](scripts/shamir-kat.py), a separate Python program
+that shares no code or method with `src/shamir.ts`: it walks `M = 2, 3, ...`,
+tries the multipliers that could make `W*a_1 mod M` small enough, and tests the
+definition directly. It also counts accumulation points by walking `q` instead
+of reducing residues. Its inputs are the 1978 paper's printed key and keys
+already pinned for Exhibit 6.
+
+| Key | `(W*, M*)` | designer `(w^-1, m)` | accumulation points, `l = 2..6` |
+| --- | --- | --- | --- |
+| Merkle-Hellman 1978, `n = 5` | (611, 653) | (3950, 8443) | 786, 201, 111, 111 |
+| seed 1234, `n = 8`, `k = 14` | (3509, 18789) | (1242581, 6653421) | 34680, 1866, 226, 47, 15 |
+| seed 1234, `n = 10`, `k = 9` | (9385, 33199) | (283993, 1004612) | 3000, 26, 5, 5, 4 |
+| seed 1234, `n = 12`, `k = 6` | (29057, 73183) | (160929, 405316) | 483, 9, 7, 4, 4 |
+| seed 30, `n = 16`, `k = 1` | (73147, 193452) | the same pair | 63494, 8, 8, 7, 4 |
+
+### Shamir and Lagarias-Odlyzko side by side
+
+| | Shamir (Exhibit 7) | Lagarias-Odlyzko (Exhibit 6) |
+| --- | --- | --- |
+| Attacks | the public key, once | one ciphertext at a time |
+| Gives | a trapdoor pair that decrypts every message | the bits of that one message |
+| Each further message | one multiplication mod `M*` and a greedy pass | a new lattice reduction |
+| Density | not needed: polynomial for each fixed ratio of modulus size to `n` | guarantees for low density only |
+
+The page fills a last row live, for the key on screen.
+
+### What it does not do
+
+- It attacks only the basic, single-iteration scheme with the weights in their
+  published order. Shamir also handles a permuted order with extra work, and
+  leaves multi-iteration Merkle-Hellman open; neither is run here.
+- An abort (too many accumulation points for the chosen `l` and `k`) is Shamir's
+  own rule and not a security result. His paper notes that changing `k` and `l`
+  controls how often the algorithm gives up; the 1978 paper's five-weight key
+  needs `k = 1000`, which the page sets when it loads that key, and says why.
+- Nothing here bears on ML-KEM/Kyber or on any lattice standard.
 
 ## Challenge: Read the Knapsack Message Bits with LLL, in Python
 
@@ -291,12 +410,12 @@ script, not with this lab's code, and both the page tests and the kit tests repr
 
 ```bash
 npm install
-npm run verify          # algorithm, knapsack (24 named checks) and guardrail verification
+npm run verify          # algorithm, knapsack and Shamir (34 named checks) and guardrail verification
 npm test                # kit: 19 Python tests; unit: 4 node tests, then 14 Vitest tests of the Challenge
 npm run build           # reading-list check, publish-request test, type check, production build
-npm run test:ui         # Playwright smoke tests (32) against the built app
+npm run test:ui         # Playwright smoke and claims tests (41) against the built app
 npm run test:a11y       # WCAG gate (2 drives) and the Challenge browser spec (14 tests), built app
-npm run test:mutations  # the knapsack exhibit's own 19 deliberate mistakes
+npm run test:mutations  # 33 deliberate mistakes in Exhibits 6 and 7, each caught by a named check
 npm run test:challenge-mutations   # 55 deliberate mistakes in the Challenge rules, each caught by a named test
 ```
 
@@ -320,7 +439,8 @@ The research papers and specifications behind this lab: where each construction 
 - **Survey of attacks on LWE.** Martin R. Albrecht, Rachel Player and Sam Scott. On the concrete hardness of Learning with Errors. Journal of Mathematical Cryptology 9(3), 169-203, 2015. [doi:10.1515/jmc-2015-0016](https://doi.org/10.1515/jmc-2015-0016). Collects the algorithms that solve LWE, including the lattice-reduction route of Exhibits 4 and 5, with resource estimates for generic and small-secret instances; the 2019 note on its ePrint version warns that these figures are not a current cost reference.
 - **ML-KEM comparison standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The standardized construction used as background for the separate ML-KEM comparison.
 - **Original trapdoor knapsack paper.** Ralph C. Merkle and Martin E. Hellman. Hiding information and signatures in trapdoor knapsacks. IEEE Transactions on Information Theory 24(5), 525-530, 1978. [doi:10.1109/TIT.1978.1055927](https://doi.org/10.1109/TIT.1978.1055927). Builds the public key by disguising a superincreasing sequence with modular multiplication, the key generation, encryption and trapdoor decryption that Exhibit 6 reproduces, and warns that such trapdoor knapsacks need not be as hard as the hardest knapsacks.
-- **Polynomial-time break of basic Merkle-Hellman.** Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984. [doi:10.1109/TIT.1984.1056964](https://doi.org/10.1109/TIT.1984.1056964). Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by finding usable decryption information, a different route from the message-bit attack the exhibit runs.
+- **Polynomial-time break of basic Merkle-Hellman.** Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984. [doi:10.1109/TIT.1984.1056964](https://doi.org/10.1109/TIT.1984.1056964). Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by computing a trapdoor pair from the public key alone: accumulation points of sawtooth minima, then linear pieces and the smallest fitting fraction W/M. Exhibit 7 runs it on toy keys, names its one substitution, and shows that the pair it finds decrypts every message without being the designer's.
+- **Integer programming in fixed dimension.** H. W. Lenstra Jr. Integer programming with a fixed number of variables. Mathematics of Operations Research 8(4), 538-548, 1983. [doi:10.1287/moor.8.4.538](https://doi.org/10.1287/moor.8.4.538). The polynomial-time integer programming algorithm Shamir uses to find the accumulation points. Exhibit 7 does not run it: it checks every candidate instead, which only toy keys allow, and the page says so beside the controls.
 - **Low-density subset-sum attack.** J. C. Lagarias and A. M. Odlyzko. Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246, 1985. [doi:10.1145/2455.2461](https://doi.org/10.1145/2455.2461). Turns a subset-sum instance into a lattice whose short vector holds the message bits and looks for it with LLL; its basis (2.4) is the one Exhibit 6 reduces and the Challenge asks you to build.
 - **Improved low-density attack.** Matthijs J. Coster, Antoine Joux, Brian A. LaMacchia, Andrew M. Odlyzko, Claus P. Schnorr and Jacques Stern. Improved low-density subset sum algorithms. Computational Complexity 2(2), 111-128, 1992. [doi:10.1007/BF01201999](https://doi.org/10.1007/BF01201999). Modifies the Lagarias-Odlyzko lattice and raises the density below which the message vector is almost always the shortest from 0.645 to 0.9408, a bound that assumes an oracle for shortest vectors; Exhibit 6 quotes both figures as history and runs the original basis, not this one.
 

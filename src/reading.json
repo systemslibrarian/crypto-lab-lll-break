@@ -44,8 +44,15 @@
     "citation": "Adi Shamir. A polynomial-time algorithm for breaking the basic Merkle-Hellman cryptosystem. IEEE Transactions on Information Theory 30(5), 699-704, 1984.",
     "doi": "10.1109/TIT.1984.1056964",
     "catalogId": "CL19014",
-    "checkedUtc": "2026-12-23",
-    "note": "Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by finding usable decryption information, a different route from the message-bit attack the exhibit runs."
+    "checkedUtc": "2027-01-01",
+    "note": "Breaks the basic scheme of Exhibit 6, whose public weights are modular multiples of a superincreasing sequence, in polynomial time by computing a trapdoor pair from the public key alone: accumulation points of sawtooth minima, then linear pieces and the smallest fitting fraction W/M. Exhibit 7 runs it on toy keys, names its one substitution, and shows that the pair it finds decrypts every message without being the designer's."
+  },
+  {
+    "label": "Integer programming in fixed dimension",
+    "citation": "H. W. Lenstra Jr. Integer programming with a fixed number of variables. Mathematics of Operations Research 8(4), 538-548, 1983.",
+    "doi": "10.1287/moor.8.4.538",
+    "checkedUtc": "2027-01-01",
+    "note": "The polynomial-time integer programming algorithm Shamir uses to find the accumulation points. Exhibit 7 does not run it: it checks every candidate instead, which only toy keys allow, and the page says so beside the controls."
   },
   {
     "label": "Low-density subset-sum attack",
